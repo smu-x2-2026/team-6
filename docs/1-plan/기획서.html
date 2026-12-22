@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미생물 배양 시뮬레이션 게임 기획서</title>
+<style>
+:root{--bg:#fff;--fg:#17302b;--agar:#f3e7b8;--line:#c9d6d1;--accent:#0f6b5c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10201d;--fg:#e6efec;--agar:#3b3519;--line:#35504a;--accent:#6fd0bc;color-scheme:dark}}
+body{margin:0 auto;max-width:800px;padding:32px 20px;background:var(--bg);color:var(--fg);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+h1{font-size:26px;margin:0;padding:16px 20px;background:var(--agar);border-radius:40px}
+h2{font-size:17px;color:var(--accent);border-bottom:2px solid var(--line);margin:22px 0 8px}
+ul,ol{margin:0;padding-left:22px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--agar)}
+@page{size:A4;margin:12mm}
+@media print{body{padding:0;font-size:12px;max-width:none}table{font-size:11px}h2{margin-top:14px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<h1>미생물 배양 시뮬레이션 게임 기획서</h1>
+
+<h2>개요</h2>
+<ul>
+<li><b>목적:</b> 쉽고 재미있게 생명공학에 대한 접근성 향상</li>
+<li><b>대상:</b> 생명공학에 관심이 있는 10~20대 학생</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>모드</th><th>언어</th><th>추천 대상</th><th>연구원 노트</th></tr>
+<tr><td>일반버전</td><td>한국어</td><td>중학생 이하</td><td>제공</td></tr>
+<tr><td>하드버전</td><td>균·시약 이름만 영어, 나머지는 한국어</td><td>고등학생 이상</td><td>미제공</td></tr>
+</table></div>
+
+<h2>게임 흐름</h2>
+<ol>
+<li><b>시작:</b> 모드를 고르면 4종 중 1종의 미생물이 랜덤으로 등장</li>
+<li><b>1단계:</b> “어떤 배지가 미생물을 잘 배양할까?” NA 또는 YPDA 선택</li>
+<li><b>1.5단계:</b> “미생물 밥을 주자(밥은 추가 영양원 역할을 한다)!” 밥 선택</li>
+<li><b>배양:</b> “24시간 배양 중” 화면 후 콜로니 직경 확인</li>
+<li><b>2단계:</b> “미생물을 잘 죽일 수 있는 항미생물제를 찾아라!” 4개(효과 2, 무효과 2) 중 1개를 고르고 생장억제대 직경 확인</li>
+<li><b>결과:</b><br>70점 이상: Success, 점수, “최고의 연구원, 생명공학의 미래!”<br>70점 미만: Fail, 점수, “최악의 연구원, 신중하게 한 번 더!”</li>
+</ol>
+
+<h2>미생물별 정답표</h2>
+<p>밥과 효과 있는 약은 뒤에 적힌 것일수록 점수가 높습니다.</p>
+<div class="scroll"><table>
+<tr><th>미생물</th><th>배지</th><th>밥</th><th>효과 있는 약</th><th>무효과 약 (제안)</th></tr>
+<tr><td><i>E. coli</i></td><td>NA</td><td>Acetate, Lactose, Glucose, Tryptone</td><td>Ampicillin, Meropenem</td><td>Vancomycin, Amphotericin B</td></tr>
+<tr><td><i>B. subtilis</i></td><td>NA</td><td>Acetate, Malate, Sucrose, Glucose</td><td>Rifampicin, Vancomycin</td><td>Amphotericin B, Caspofungin</td></tr>
+<tr><td><i>P. chrysogenum</i></td><td>YPDA</td><td>Acetate, Lactose, Sucrose, Glucose</td><td>Caspofungin, Amphotericin B</td><td>Ampicillin, Vancomycin</td></tr>
+<tr><td><i>S. cerevisiae</i></td><td>YPDA</td><td>Maltose, Sucrose, Fructose, Glucose</td><td>Cycloheximide, Amphotericin B</td><td>Ampicillin, Meropenem</td></tr>
+</table></div>
+
+<h2>점수 규칙 (제안값)</h2>
+<p><b>최종 점수 = 콜로니 직경 + 생장억제대 직경 − 배지 감점</b> (1 mm = 1점, 최대 90점)</p>
+<ul>
+<li>밥: 낮은 순위부터 20 / 30 / 40 / 50점</li>
+<li>항미생물제: 무효과 0점, 효과 낮음 30점, 효과 높음 40점</li>
+<li>배지를 잘못 선택하면 25점 감점 (이 경우 최대 65점으로 Fail)</li>
+</ul>
+
+<h2>연구원 노트 (일반버전, 클릭하면 열림)</h2>
+<ul>
+<li><b>배지:</b> 이 게임에서 NA는 원핵생물(세균), YPDA는 진핵생물(진균)용이다.</li>
+<li><b>밥:</b> 미생물이 바로 쓰기 좋은 영양원일수록 잘 자란다. 가장 단순한 것이 항상 최고는 아니다.</li>
+<li><b>항미생물제 기작:</b></li>
+</ul>
+<div class="scroll"><table>
+<tr><th>항미생물제</th><th>간단한 기작</th></tr>
+<tr><td>Ampicillin, Meropenem</td><td>세균의 세포벽 합성을 막는다</td></tr>
+<tr><td>Vancomycin</td><td>세균의 세포벽 합성을 막지만, <i>E. coli</i>의 외막은 통과하기 어렵다</td></tr>
+<tr><td>Rifampicin</td><td>세균의 RNA 합성을 막는다</td></tr>
+<tr><td>Caspofungin</td><td>진균의 세포벽 성분(β-glucan) 합성을 막는다</td></tr>
+<tr><td>Amphotericin B</td><td>진균 세포막의 ergosterol에 결합해 막을 망가뜨린다</td></tr>
+<tr><td>Cycloheximide</td><td>진핵생물의 단백질 합성을 막는다</td></tr>
+</table></div>
+
+<h2>일러스트</h2>
+<ul>
+<li><b>캐릭터:</b> 연구원</li>
+<li><b>배지:</b> 같은 모양, NA는 노랑, YPDA는 주황</li>
+<li><b>미생물:</b> 실제 구조 기반</li>
+<li><b>밥, 항미생물제:</b> 각각 같은 모양에 색만 랜덤</li>
+<li><b>배양 화면:</b> 배양기</li>
+<li><b>결과 화면:</b> Success 또는 Fail, 점수, 결과 문구</li>
+</ul>
+<p>24시간 배양과 직경 수치는 게임용 설정입니다. 실제 <i>P. chrysogenum</i>은 콜로니가 자라는 데 며칠이 걸립니다.</p>
+</body>
+</html>

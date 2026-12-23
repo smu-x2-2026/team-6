@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콜로니 키우기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#d9efe8;color:#17302b;font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-wrap:wrap;gap:12px}
+section{background:#fff;border-radius:20px;padding:14px;flex:1 1 320px;text-align:center}
+h1{font-size:22px;margin:0}
+button{font:inherit;font-weight:700;color:inherit;background:#fff;border:2px solid #c9d6d1;border-radius:12px;padding:8px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.go{background:#0f6b5c;color:#fff;border:0;width:100%;margin-top:10px;padding:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+meter{width:45%;height:18px}
+p{margin:6px 0}
+#msg{background:#f3e7b8;border-radius:12px;padding:8px;min-height:56px}
+.body{transform-origin:120px 105px;animation:breathe 1.8s ease-in-out infinite}
+.eat .body{animation:munch .35s ease-in-out .6s 4}
+.food{animation:drop .8s ease-in forwards}
+.chew{transform-origin:120px 118px;opacity:0;animation:chew .35s .6s 4}
+.eat .mouth{animation:hide 1.4s .6s}
+.bug{animation:wob .7s ease-in-out infinite alternate}
+.heart{opacity:0;animation:up 1.2s 1.8s}
+@keyframes breathe{50%{transform:scale(1.05,.95) translateY(-3px)}}
+@keyframes munch{50%{transform:scale(1.14,.86)}}
+@keyframes drop{0%{transform:translateY(-110px)}75%{transform:translateY(0);opacity:1}100%{transform:translateY(8px) scale(1);opacity:0}}
+@keyframes chew{0%,100%{opacity:1;transform:scaleY(.25)}50%{opacity:1;transform:scaleY(1)}}
+@keyframes hide{0%,99%{opacity:0}}
+@keyframes wob{from{transform:translate(-5px,-3px)}to{transform:translate(5px,4px)}}
+@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-35px)}}
+@media (prefers-reduced-motion:reduce){.body,.bug,.eat .body{animation:none}}
+#inc{position:fixed;inset:0;background:#17302be6;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:800;z-index:9}
+#inc svg{width:min(80vw,300px);height:auto}
+.spin{transform-origin:150px 160px;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#dish:focus{outline:none}
+#dish:focus-visible{outline:3px solid #fff}
+body{background:#bfe6dc;background-image:linear-gradient(#ffffff80 4px,transparent 4px),linear-gradient(90deg,#ffffff80 4px,transparent 4px);background-size:40px 40px;min-height:100vh}
+section{border-radius:0;border:4px solid #173a5e;box-shadow:6px 6px 0 #173a5e55}
+button{border-radius:0;border:3px solid #173a5e;box-shadow:3px 3px 0 #173a5e}
+button:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+.go{border:3px solid #173a5e}
+#msg{border-radius:0;border:3px solid #c9a227}
+h1,p,button,summary{font-family:"DungGeunMo","NeoDunggeunmo","Galmuri11","D2Coding","Malgun Gothic",monospace}
+a.wiki{display:block;text-decoration:none;font-weight:700;background:#2563a8;color:#fff;box-shadow:3px 3px 0 #173a5e}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// food: 뒤에 있을수록 배부름이 큼, kill: 이 균에 작용하는 약
+const M={
+ ecoli:{n:'대장균',sci:'E. coli',m:'NA',food:['아세테이트','젖당','포도당','트립톤'],kill:['암피실린','메로페넴'],c:['#5fc3f0','#173a5e','#bdeaff','#3a93cf']},
+ bsub:{n:'고초균',sci:'B. subtilis',m:'NA',food:['아세테이트','말산','자당','포도당'],kill:['암피실린','메로페넴','리팜피신','밴코마이신'],c:['#b79cf3','#3b2277','#e0d2ff','#8a6bd1']},
+ pen:{n:'푸른곰팡이',sci:'P. chrysogenum',m:'YPDA',food:['아세테이트','젖당','자당','포도당'],kill:['카스포펀진','암포테리신 B','사이클로헥시미드'],c:['#7fd0b0','#1f5c48','#c5f0df','#4fa585']},
+ yeast:{n:'효모',sci:'S. cerevisiae',m:'YPDA',food:['엿당','자당','과당','포도당'],kill:['카스포펀진','암포테리신 B','사이클로헥시미드'],c:['#ffc56b','#7a4a00','#ffe3b0','#e29a35']}};
+// 내 친구를 다치게 하지 않는 약이 있는 침입자만 등장
+const INV={ecoli:['bsub','pen','yeast'],bsub:['pen','yeast'],pen:['ecoli','bsub'],yeast:['ecoli','bsub']};
+const DRUG=['암피실린','메로페넴','리팜피신','밴코마이신','카스포펀진','암포테리신 B','사이클로헥시미드'];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+let s;
+const load=()=>{try{return +localStorage.getItem('colonyBest')||0}catch(e){return 0}};
+const save=v=>{try{localStorage.setItem('colonyBest',v)}catch(e){}};
+function start(){
+ const me=Object.keys(M)[Math.random()*4|0],inv=mix(INV[me]);
+ s={me,day:0,size:10,full:40,hp:3,fed:false,bug:null,foods:mix(M[me].food.map((n,i)=>[n,20+i*10])),bugs:{2:inv[0],4:inv[1]},log:{foods:[],events:[]},msg:`${M[me].n}(${M[me].sci}) 친구를 분양받았어요! 살 집(배지)을 골라 주세요.`};draw();
+}
+const dexLoad=()=>{try{return JSON.parse(localStorage.getItem('colonyDex'))||[]}catch(e){return []}};
+const dexSave=v=>{try{localStorage.setItem('colonyDex',JSON.stringify(v))}catch(e){}};
+const icon=(k,w=80)=>`<svg viewBox="0 0 200 200" width="${w}" shape-rendering="crispEdges" role="img" aria-label="${M[k].n}">${body(k,20,22,8)+face(20,22,false,false)}</svg>`;
+function home(){
+ s=null;
+ app.innerHTML=`<section><h1 style="font-size:36px">🧫 콜로니 키우기</h1><p>미생물 친구를 분양받아 5일 동안 지켜 주세요!</p><div>${Object.keys(M).map(k=>icon(k)).join('')}</div><button class="go" data-go="start">▶ 게임 시작</button><button class="go" data-go="dex">📖 도감</button></section>`;
+}
+let sure=false;
+function dex(){
+ s=null;const d=dexLoad();
+ app.innerHTML=`<section><h1>📖 도감</h1><div class="grid">${Object.keys(M).map(k=>{const win=d.filter(r=>r.me===k&&r.grade!=='실패');return `<div style="opacity:${win.length?1:.35}">${icon(k,70)}<br><b>${M[k].n}</b><br>${win.length?'최고 '+Math.max(...win.map(r=>r.score))+'점':'미등록'}</div>`}).join('')}</div></section>
+ <section><h1>기록</h1>${d.length?d.map((r,i)=>`<details style="text-align:left"><summary>${r.date} · ${M[r.me].n} · ${r.score}점 · ${r.grade}${r.grade==='실패'?'':'등급'}</summary><p><b>배지:</b> ${M[r.me].m}<br><b>밥:</b> ${r.foods.join(', ')||'없음'}<br><b>침입:</b> ${r.events.map(e=>`${e.day}일째 ${e.bug} → ${e.uses.join(', ')||'약 사용 안 함'}`).join('<br>')||'없음'}<br><b>최종:</b> ${r.score}점, ${r.grade}</p></details>`).join(''):'<p>아직 기록이 없어요.</p>'}
+ <button class="go" data-go="home">처음 화면</button>${d.length?`<button class="go" data-go="clear">${sure?'한 번 더 누르면 모두 지워져요':'기록 지우기'}</button>`:''}</section>`;
+}
+// ── 도트 그림 도구 (한 칸 = 5) ──
+const U=5;
+const dot=(x,y,c,w=1,h=1)=>`<rect x="${x*U}" y="${y*U}" width="${w*U}" height="${h*U}" fill="${c}"/>`;
+// f(x,y)가 참인 칸을 칠함: 바깥은 외곽선, 왼쪽 위는 밝게, 오른쪽 아래는 어둡게
+function shape(x0,y0,x1,y1,f,c,line,hi=c,lo=c){
+ let o='';
+ for(let y=Math.floor(y0);y<=y1;y++)for(let x=Math.floor(x0);x<=x1;x++){
+  if(!f(x,y))continue;
+  const edge=!f(x-1,y)||!f(x+1,y)||!f(x,y-1)||!f(x,y+1);
+  o+=dot(x,y,edge?line:!f(x-2,y-2)?hi:!f(x+2,y+2)?lo:c);
+ }
+ return o;
+}
+const oval=(cx,cy,rx,ry,c,line,hi,lo)=>shape(cx-rx,cy-ry,cx+rx,cy+ry,(x,y)=>((x-cx)/(rx+.3))**2+((y-cy)/(ry+.3))**2<=1,c,line,hi,lo);
+const capsule=(cx,cy,r,p=M.ecoli.c)=>{const h=Math.round(r*.9),w=Math.round(r*.6);return shape(cx-w-h,cy-h,cx+w+h,cy+h,(x,y)=>Math.hypot(Math.max(Math.abs(x-cx)-w,0),y-cy)<=h+.3,...p);};
+function body(k,cx,cy,r){
+ const p=M[k].c;
+ if(k==='ecoli')return capsule(cx,cy,r);
+ if(k==='bsub'){const q=Math.round(r*.55);return oval(cx-r-2,cy,q,q,...p)+oval(cx+r+2,cy,q,q,...p)+capsule(cx,cy,Math.round(r*.85),p);}
+ if(k==='yeast'){const rx=Math.round(r*1.2);return oval(cx+rx-1,cy-r+1,Math.round(r*.5),Math.round(r*.5),...p)+oval(cx,cy,rx,r,...p);}
+ let o='';for(const d of[-6,0,6]){o+=dot(cx+d,cy-r-4,p[1],1,5);for(const e of[-2,0,2])o+=oval(cx+d+e,cy-r-5,1,1,...p);}
+ return o+oval(cx,cy,Math.round(r*1.2),r,...p);
+}
+const art=(rows,x,y,pal)=>rows.map((row,j)=>[...row].map((k,i)=>pal[k]?dot(x+i,y+j,pal[k]):'').join('')).join('');
+const HEART=['.##.##.','#######','#######','.#####.','..###..','...#...'];
+const hearts=n=>[0,1,2].map(i=>`<svg width="22" height="19" viewBox="0 0 35 30" shape-rendering="crispEdges">${art(HEART,0,0,{'#':i<n?'#ff4f6d':'#cfd8dc'})}</svg>`).join(' ');
+function face(cx,cy,sad,ouch){
+ const k='#14213d';
+ let o=ouch?art(['#..','.#.','..#','.#.','#..'],cx-6,cy-4,{'#':k})+art(['..#','.#.','#..','.#.','..#'],cx+4,cy-4,{'#':k})
+  :art(['w#','##','##'],cx-5,cy-3,{'#':k,w:'#fff'})+art(['w#','##','##'],cx+3,cy-3,{'#':k,w:'#fff'});
+ o+=dot(cx-7,cy+1,'#ff8fab',2,1)+dot(cx+5,cy+1,'#ff8fab',2,1);
+ return o+`<g class="mouth">${art(sad?['.##.','#..#']:['#..#','.##.'],cx-2,cy+1,{'#':k})}</g>`;
+}
+function intruder(cx,cy,k){
+ const p=M[k].c,fungus=M[k].m==='YPDA';
+ let o=oval(cx,cy,4,4,...p);
+ if(k==='pen')o+=[[0,-5],[0,5],[-5,0],[5,0],[-4,-4],[4,-4],[-4,4],[4,4]].map(([x,y])=>dot(cx+x,cy+y,p[1])).join('');
+ else o+=fungus?oval(cx+4,cy-4,2,2,...p):oval(cx+4,cy+3,2,2,...p);
+ return o+art(['#....#','.#..#.','......','..##..','.#..#.'],cx-3,cy-2,{'#':'#14213d'});
+}
+// 막대 끝 (x,y)를 원점으로 한 도트 스프레더
+function spreader(){
+ const seg=(a,b,c,d)=>{let o='';const n=Math.max(Math.abs(c-a),Math.abs(d-b));for(let i=0;i<=n;i++){const x=Math.round(a+(c-a)*i/n),y=Math.round(b+(d-b)*i/n);o+=dot(x,y,'#3d4f63',2,2)+dot(x,y,'#e8f1f5');}return o;};
+ return seg(-5,0,5,0)+seg(-5,0,0,5)+seg(5,0,0,5)+seg(0,5,0,8)+seg(0,8,-1,26);
+}
+function pet(){
+ const eat=s.eat, ouch=s.ouch; s.eat=false; s.ouch=false;
+ const r=Math.round((28+Math.min(s.size,500)*.05)/U), sad=s.bug||s.full<20||s.hp<2, cx=24, cy=21;
+ let o=oval(cx,cy,23,20,'#ffffff','#3d5a80','#ffffff','#cfe3ee')+oval(cx,cy,20,17,s.day?'#ffdf4d':'#e8eeec','#c9a227',s.day?'#fff09a':'#fff',s.day?'#f2bd2c':'#d5dedb');
+ const half=Math.round(r*.6)+Math.round(r*.9);
+ let b='';
+ if(s.me==='ecoli')for(let x=-half+3;x<half-2;x+=4)b+=dot(cx+x,cy-Math.round(r*.9)-2,'#173a5e',1,2)+dot(cx+x,cy+Math.round(r*.9)+1,'#173a5e',1,2);
+ b+=body(s.me,cx,cy,r)+face(cx,cy,sad,ouch);
+ if(s.day>5&&s.hp>0&&s.size>=450) // S등급: 선글라스
+  b+=`<g class="shades">${dot(cx-9,cy-4,'#14213d',18,1)+dot(cx-7,cy-3,'#14213d',6,3)+dot(cx+1,cy-3,'#14213d',6,3)+dot(cx-6,cy,'#14213d',4,1)+dot(cx+2,cy,'#14213d',4,1)+dot(cx-6,cy-3,'#8ff0ff',2,1)+dot(cx+2,cy-3,'#8ff0ff',2,1)}</g>`;
+ if(eat)b+=`<g class="chew">${oval(cx,cy+3,2,2,'#c1334f','#14213d')}</g>`;
+ o+=`<g class="body">${b}</g>`;
+ if(eat)o+=`<g class="food">${oval(cx,cy+1,2,2,'#ff9f1c','#7a3e00','#ffd27f')}${oval(cx-5,cy-1,1,1,'#ff5d8f','#7a1f3d')}${oval(cx+5,cy-2,1,1,'#7ac74f','#2f5d1e')}</g><g class="heart">${art(HEART,33,8,{'#':'#ff4f6d'})}</g>`;
+ if(s.bug)o+=[[9,9],[39,11],[11,33]].map(([x,y])=>`<g class="bug">${intruder(x,y,s.bug.k)}</g>`).join('');
+ return `<svg class="${eat?'eat':''}" viewBox="0 0 240 210" width="100%" style="max-height:230px" shape-rendering="crispEdges" role="img" aria-label="${M[s.me].n} 친구">${o}</svg>`;
+}
+function draw(){
+ const over=s.hp<=0||s.day>5;
+ const grade=s.hp<=0?'실패':s.size>=450?'S':s.size>=350?'A':'B';
+ if(over&&!s.saved){s.saved=true;const now=new Date();dexSave([{date:`${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`,me:s.me,foods:s.log.foods,events:s.log.events,score:s.size,grade},...dexLoad()].slice(0,50));}
+ let act='';
+ if(s.day===0) act=`<p><b>어떤 집이 좋을까요?</b></p><div class="grid"><button data-m="NA">NA 배지</button><button data-m="YPDA">YPDA 배지</button></div>`;
+ else if(over){
+  act=`<h1>${s.hp>0?'🎉 도감 등록! '+grade+'등급':'💧 키우기 실패'}</h1><p>최종 ${s.size}점 (콜로니 크기)</p><a class="go wiki" href="https://en.wikipedia.org/wiki/${{ecoli:'Escherichia_coli',bsub:'Bacillus_subtilis',pen:'Penicillium_chrysogenum',yeast:'Saccharomyces_cerevisiae'}[s.me]}" target="_blank" rel="noopener noreferrer">🔬 실제 미생물 보러가기<br><small>${M[s.me].sci} 위키피디아 (영어)</small></a><button class="go" id="again">새로 분양받기</button><button class="go" data-go="dex">📖 도감 보기</button><button class="go" data-go="home">처음 화면</button>`;
+ } else act=`<p><b>밥 주기</b> (하루 한 번)</p><div class="grid">${s.foods.map((f,i)=>`<button data-f="${i}" ${s.fed?'disabled':''}>${f[0]}</button>`).join('')}</div>
+  <p><b>항미생물제</b> (오염됐을 때)</p><div class="grid">${DRUG.map(d=>`<button data-d="${d}" ${s.bug?'':'disabled'}>${d}</button>`).join('')}</div>
+  <button class="go" id="next">${s.day<5?'다음 날 ▶':'마지막 날 마치기'}</button>`;
+ app.innerHTML=`<section><h1>🧫 콜로니 키우기</h1><p>${s.day?Math.min(s.day,5)+'일째 / 5일':'분양'} · ${hearts(s.hp)}</p><div style="position:relative">${pet()}<div style="position:absolute;right:0;bottom:0;text-align:right;font-size:12px;line-height:1.4;background:#ffffffd9;padding:2px 6px;pointer-events:none">내 친구: ${M[s.me].n}${s.bug?`<br><span style="color:#c62828">침입: ${s.bug.name}</span>`:''}</div></div><p>배부름 <meter min="0" max="100" value="${s.full}"></meter> · 크기 ${s.size}</p></section>
+ <section><p id="msg" aria-live="polite">${s.msg}</p>${act}<details><summary>📒 연구원 노트</summary><p>NA는 세균(대장균, 고초균), YPDA는 진균(푸른곰팡이, 효모)용이에요.<br>${Object.values(M).map(m=>`<b>${m.n}</b>에 작용: ${m.kill.join(', ')}`).join('<br>')}<br>내 친구에게도 작용하는 약을 쓰면 다쳐요.<br>게임용 설정이며 실제 실험 방법이 아닙니다.</p></details></section>`;
+}
+// 오염된 동안 10초마다 크기 10 감소
+setInterval(()=>{
+ if(!s)return;
+ if(!s.bug||s.hp<=0||s.day>5){s.sick=0;return;}
+ if(document.getElementById('inc'))return;
+ s.sick=(s.sick||0)+1;
+ if(s.sick%10||s.size<=10)return;
+ const open=app.querySelector('details').open;
+ s.size=Math.max(10,s.size-10);s.ouch=true;s.msg=`아야! ${s.bug.name} 때문에 콜로니가 작아졌어요. (-10)`;draw();
+ app.querySelector('details').open=open;
+ setTimeout(()=>s&&draw(),2000);
+},1000);
+// 다음 날로 넘어갈 때 배양기 화면
+function incubate(){
+ const o=document.createElement('div');o.id='inc';o.setAttribute('role','status');
+ o.innerHTML=`<svg viewBox="0 0 300 300" shape-rendering="crispEdges" aria-hidden="true">${dot(2,2,'#173a5e',56,56)+dot(3,3,'#8fb3c9',54,54)+dot(3,3,'#c8e0ee',54,2)+dot(8,14,'#173a5e',44,38)+dot(9,15,'#fff2c4',42,36)+dot(9,44,'#e0c27a',42,2)+dot(35,5,'#14213d',18,7)+dot(7,6,'#ff4f6d',3,3)}<text x="220" y="49" text-anchor="middle" fill="#7dffb2" font-size="22" font-family="monospace">${M[s.me].m==='NA'?37:30}℃</text><g class="spin">${oval(30,32,12,12,'#ffdf4d','#3d5a80','#fff09a','#f2bd2c')+body(s.me,30,30,4)+dot(24,37,'#fff',2,2)+dot(37,36,'#fff',2,2)}</g></svg><p>⏳ 배양기에서 하루가 지나는 중…</p>`;
+ document.body.appendChild(o);app.inert=true;
+ setTimeout(()=>{o.remove();app.inert=false;},2500);
+}
+// 첫 도말: 문지를수록 콜로니가 선명해짐
+function smear(){
+ const o=document.createElement('div');o.id='inc';o.style.cssText='touch-action:none;cursor:grab;user-select:none';
+ o.innerHTML=`<p>🧫 막대 끝을 잡고 문질러 도말해 주세요!</p><svg id="dish" viewBox="0 0 200 200" tabindex="0" role="button" aria-label="배지 문지르기" shape-rendering="crispEdges" style="overflow:visible">${oval(20,20,19,19,'#ffffff','#3d5a80','#fff','#cfe3ee')+oval(20,20,17,17,'#ffdf4d','#c9a227','#fff09a','#f2bd2c')}<g id="trail"></g><g id="col" opacity="0" style="filter:blur(8px)" pointer-events="none">${body(s.me,20,20,7)+face(20,20,false,false)+oval(10,11,1,1,'#5fc3f0','#173a5e')+oval(30,12,1,1,'#5fc3f0','#173a5e')+oval(29,30,2,2,'#5fc3f0','#173a5e')+oval(12,29,1,1,'#5fc3f0','#173a5e')}</g><g id="spr" transform="translate(100 100)" pointer-events="none">${spreader()}</g></svg><meter min="0" max="100" value="0" style="width:min(70vw,300px)"></meter>`;
+ document.body.appendChild(o);app.inert=true;
+ const dish=o.querySelector('#dish'),col=o.querySelector('#col');
+ let n=0,last=null,done=false;
+ const pos=e=>{const r=dish.getBoundingClientRect();return[(e.clientX-r.left)/r.width*200,(e.clientY-r.top)/r.height*200-130];}; // 손(포인터)은 막대 끝, 문지르는 곳은 삼각형
+ const move=([x,y])=>o.querySelector('#spr').setAttribute('transform',`translate(${x} ${y})`);
+ const rub=([x,y],v)=>{
+  move([x,y]);
+  if(done||Math.hypot(x-100,y-100)>86)return;
+  o.querySelector('#trail').insertAdjacentHTML('beforeend',`<rect x="${Math.round(x/U-1)*U}" y="${Math.round(y/U-1)*U}" width="15" height="15" fill="#fff" opacity=".45"/>`);
+  n=Math.min(100,n+v);o.querySelector('meter').value=n;
+  col.setAttribute('opacity',n/100);col.style.filter=`blur(${8*(1-n/100)}px)`;
+  if(n>=100){done=true;o.querySelector('p').textContent='✨ 도말 완료!';setTimeout(()=>{o.remove();app.inert=false;s.day=1;s.msg='편안한 집이에요! 밥을 주고 다음 날로 넘어가세요.';draw();},1200);}
+ };
+ o.onpointerdown=e=>{o.setPointerCapture(e.pointerId);last=pos(e);rub(last,5);};
+ o.onpointermove=e=>{const q=pos(e);move(q);if(!last)return;const d=Math.hypot(q[0]-last[0],q[1]-last[1]);if(d>7){rub(q,d/9);last=q;}};
+ o.onpointerup=o.onpointercancel=()=>{last=null;};
+ dish.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rub([60+Math.random()*80,60+Math.random()*80],20);}};
+}
+app.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const go=b.dataset.go;
+ if(go==='clear'){if(sure){dexSave([]);sure=false}else sure=true;return dex();}
+ if(go){sure=false;return({start,dex,home})[go]();}
+ if(b.id==='again')return start();
+ const me=M[s.me];
+ if(b.dataset.m){if(b.dataset.m===me.m)return smear();s.msg=`${me.n}이(가) 낯설어해요. 다른 배지를 골라 주세요.`;}
+ else if(b.dataset.f){const [n,v]=s.foods[b.dataset.f];s.full=Math.min(100,s.full+v);s.fed=true;s.eat=true;s.log.foods.push(`${s.day}일째 ${n}`);s.msg=n+'를 냠냠 먹었어요.';}
+ else if(b.dataset.d){const d=b.dataset.d,bug=s.bug,ev=s.log.events.at(-1);
+  if(me.kill.includes(d)){s.hp--;s.size=Math.max(10,s.size-30);ev.uses.push(d+' (내 친구가 다침)');s.msg=`앗, 내 ${me.n}까지 다쳤어요!`;}
+  else if(M[bug.k].kill.includes(d)){ev.uses.push(d+' (제거 성공)');s.msg=`${bug.name} 제거 성공! 친구는 무사해요.`;s.bug=null;s.sick=0;}
+  else{ev.uses.push(d+' (효과 없음)');s.msg=`${d}은(는) ${bug.name}에게 효과가 없어요.`;}}
+ else if(b.id==='next'){
+  incubate();
+  const why=[];
+  if(!s.fed)s.log.foods.push(`${s.day}일째 안 줌`);
+  if(s.bug){s.hp--;why.push('오염을 그대로 둬서 친구가 아파요.');}
+  if(s.full<40){s.hp--;why.push('배가 고파서 자라지 못했어요.');}else s.size+=s.full;
+  s.full=Math.max(0,s.full-40);s.fed=false;s.day++;
+  const k=s.bugs[s.day];
+  if(s.hp>0&&k&&!s.bug){s.bug={k,name:M[k].n};s.log.events.push({day:s.day,bug:M[k].n,uses:[]});why.push(`⚠️ 침입자 발견: ${M[k].n}!`);}
+  s.hp=Math.max(0,s.hp);s.msg=why.join('<br>')||'무럭무럭 자랐어요!';}
+ draw();
+};
+home();
+</script>
+</body>
+</html>

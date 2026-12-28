@@ -1,0 +1,171 @@
+{
+ "_note": "prototype/colony-pet.html의 표를 그대로 옮긴 게임용 설정이다. 실제 실험값이 아니며 약의 작용은 문헌 확인 전(미확인)이다.",
+ "rules": {
+  "days": 5,
+  "startSize": 10,
+  "minSize": 10,
+  "startFull": 40,
+  "maxFull": 100,
+  "startHearts": 3,
+  "foodValues": [20, 30, 40, 50],
+  "growFrom": 40,
+  "dailyHunger": 40,
+  "invasionDays": [2, 4],
+  "wrongDrugSizeLoss": 30,
+  "sickSeconds": 10,
+  "sickSizeLoss": 10,
+  "repeatFrom": 2,
+  "repeatGrowth": 0.7,
+  "repeatCapFrom": 3,
+  "repeatInvasionChance": 0.5,
+  "noFlipGrowth": 0.5,
+  "gradeS": 450,
+  "gradeA": 350,
+  "recordLimit": 50
+ },
+ "media": {
+  "NA": {
+   "for": "세균",
+   "incubator": 37
+  },
+  "YPDA": {
+   "for": "진균",
+   "incubator": 30
+  }
+ },
+ "drugs": [
+  {
+   "name": "Ampicillin",
+   "why": "세균의 세포벽 합성을 막아요."
+  },
+  {
+   "name": "Meropenem",
+   "why": "세균의 세포벽 합성을 막아요."
+  },
+  {
+   "name": "Rifampicin",
+   "why": "세균의 RNA 합성을 막아요."
+  },
+  {
+   "name": "Vancomycin",
+   "why": "세균의 세포벽 합성을 막지만 외막이 있는 균은 잘 통과하지 못해요."
+  },
+  {
+   "name": "Caspofungin",
+   "why": "진균의 세포벽 합성을 막아요."
+  },
+  {
+   "name": "Amphotericin B",
+   "why": "진균의 세포막을 망가뜨려요."
+  },
+  {
+   "name": "Cycloheximide",
+   "why": "진핵생물의 단백질 합성을 막아요."
+  }
+ ],
+ "foodWhy": {
+  "Acetate": "에너지가 적어 천천히 자라요.",
+  "Lactose": "분해 효소를 만든 뒤에 써요.",
+  "Glucose": "바로 쓰기 좋지만 너무 많으면 산이 생겨요.",
+  "Tryptone": "아미노산이 풍부하지만 pH가 오를 수 있어요.",
+  "Malate": "여러 세균이 잘 쓰는 유기산이에요.",
+  "Sucrose": "두 가지 당으로 쪼개 써요.",
+  "Fructose": "흔히 쓰는 당이에요.",
+  "Citrate": "운반 장치가 있어야 흡수하는 유기산이에요.",
+  "Maltose": "포도당 두 개로 쪼개 써요.",
+  "Starch": "효소로 잘게 분해해야 쓸 수 있어요.",
+  "Sorbitol": "당알코올이라 바꿔서 써요.",
+  "Methanol": "K. phaffii처럼 일부 효모만 잘 쓰고, 많으면 해로워요.",
+  "Glycerol": "효모를 빽빽하게 키울 때 잘 쓰는 먹이예요."
+ },
+ "staleWhy": {
+  "Tryptone": "암모니아가 쌓여 pH가 올라",
+  "Methanol": "해로운 중간 물질이 쌓여",
+  "Acetate": "영양이 한쪽으로 치우쳐",
+  "Malate": "영양이 한쪽으로 치우쳐",
+  "Citrate": "영양이 한쪽으로 치우쳐",
+  "_default": "산 같은 부산물이 쌓여"
+ },
+ "microbes": [
+  {
+   "id": "ecoli",
+   "name": "E. coli",
+   "short": "Ec",
+   "medium": "NA",
+   "foods": ["Acetate", "Lactose", "Glucose", "Tryptone"],
+   "killedBy": ["Ampicillin", "Meropenem"],
+   "wiki": "Escherichia_coli",
+   "wash": "pink"
+  },
+  {
+   "id": "bsub",
+   "name": "B. subtilis",
+   "short": "Bs",
+   "medium": "NA",
+   "foods": ["Acetate", "Malate", "Sucrose", "Glucose"],
+   "killedBy": ["Ampicillin", "Meropenem", "Rifampicin", "Vancomycin"],
+   "wiki": "Bacillus_subtilis",
+   "wash": "violet"
+  },
+  {
+   "id": "cglu",
+   "name": "C. glutamicum",
+   "short": "Cg",
+   "medium": "NA",
+   "foods": ["Acetate", "Fructose", "Sucrose", "Glucose"],
+   "killedBy": ["Ampicillin", "Meropenem", "Rifampicin", "Vancomycin"],
+   "wiki": "Corynebacterium_glutamicum",
+   "wash": "blue"
+  },
+  {
+   "id": "smar",
+   "name": "S. marcescens",
+   "short": "Sm",
+   "medium": "NA",
+   "foods": ["Citrate", "Sucrose", "Glucose", "Tryptone"],
+   "killedBy": ["Meropenem"],
+   "wiki": "Serratia_marcescens",
+   "wash": "rose"
+  },
+  {
+   "id": "pen",
+   "name": "P. chrysogenum",
+   "short": "Pc",
+   "medium": "YPDA",
+   "foods": ["Acetate", "Lactose", "Sucrose", "Glucose"],
+   "killedBy": ["Caspofungin", "Amphotericin B", "Cycloheximide"],
+   "wiki": "Penicillium_chrysogenum",
+   "wash": "teal"
+  },
+  {
+   "id": "yeast",
+   "name": "S. cerevisiae",
+   "short": "Sc",
+   "medium": "YPDA",
+   "foods": ["Maltose", "Sucrose", "Fructose", "Glucose"],
+   "killedBy": ["Caspofungin", "Amphotericin B", "Cycloheximide"],
+   "wiki": "Saccharomyces_cerevisiae",
+   "wash": "cream"
+  },
+  {
+   "id": "anig",
+   "name": "A. niger",
+   "short": "An",
+   "medium": "YPDA",
+   "foods": ["Fructose", "Maltose", "Starch", "Sucrose"],
+   "killedBy": ["Caspofungin", "Amphotericin B", "Cycloheximide"],
+   "wiki": "Aspergillus_niger",
+   "wash": "gray"
+  },
+  {
+   "id": "kpha",
+   "name": "K. phaffii",
+   "short": "Kp",
+   "medium": "YPDA",
+   "foods": ["Sorbitol", "Methanol", "Glucose", "Glycerol"],
+   "killedBy": ["Caspofungin", "Amphotericin B", "Cycloheximide"],
+   "wiki": "Pichia_pastoris",
+   "wash": "peach"
+  }
+ ]
+}

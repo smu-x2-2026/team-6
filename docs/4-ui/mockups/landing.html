@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콜로니 키우기 · 랜딩 페이지 시안 3개</title>
+<!-- 제목 글꼴은 인터넷에서 불러옴. 인터넷이 없으면 다른 글꼴로 보임 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+@font-face{font-family:"NeoDunggeunmo";src:url(../../../public/fonts/NeoDunggeunmo-subset.woff2) format("woff2")}
+:root{--ink:#22314D;--paper:#F7F9EE;--grid:#E2ECDD;--white:#FFFEF7;--navy:#38476B;--agar:#F6D36F;--redt:#B5301F;--jua:"Jua","Apple SD Gothic Neo",sans-serif;--dot:"NeoDunggeunmo","Apple SD Gothic Neo",monospace;
+--squares:linear-gradient(var(--grid) 3px,transparent 3px),linear-gradient(90deg,var(--grid) 3px,transparent 3px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/24px var(--dot);word-break:keep-all;background:#D7ECE2}
+h1,h2,h3,p,figure,ol{margin:0;padding:0;font-weight:400}
+img{image-rendering:pixelated;display:block}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:51px;padding:0 15px;font:400 19px/24px var(--jua);color:var(--ink);text-decoration:none;cursor:pointer;background:none}
+.n-btn{border:solid;border-width:9px 9px 15px;border-image:url(../../../public/sprites/ui-2.png) 3 3 5 3 fill}
+.n-go{border:solid;border-width:9px 9px 15px;border-image:url(../../../public/sprites/ui-3.png) 3 3 5 3 fill;color:#fff}
+.n-sel{border:solid;border-width:9px 9px 15px;border-image:url(../../../public/sprites/ui-4.png) 3 3 5 3 fill;color:#fff}
+.n-panel{border:solid;border-width:9px 15px 15px 9px;border-image:url(../../../public/sprites/ui-1.png) 3 5 5 3 fill}
+.n-msg{border:9px solid;border-image:url(../../../public/sprites/ui-7.png) 3 fill}
+.cta{min-height:60px;font-size:24px;padding:0 24px}
+.demo{position:sticky;top:0;z-index:50;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px;background:var(--ink);color:#fff;font-size:14px}
+.demo .btn{min-height:42px;font-size:16px}
+.title{font:400 54px/60px var(--jua);text-shadow:3px 3px 0 var(--agar)}
+h2{font:400 30px/42px var(--jua)}
+h3{font:400 20px/27px var(--jua)}
+.mb{position:relative;width:108px;height:123px;display:grid;place-items:center}
+.mb i{position:absolute;inset:0;background:center/contain no-repeat;opacity:.9}
+.mb img{position:relative;zoom:3}
+.mb figcaption{position:absolute;bottom:-18px;font-size:12px;white-space:nowrap}
+.shot img{width:100%;image-rendering:auto;border:3px solid var(--ink)}
+.shot figcaption{font:400 16px/27px var(--jua);text-align:center}
+.warn{color:var(--redt);font-size:14px;line-height:18px}
+.steps{list-style:none;display:flex;flex-direction:column;gap:9px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps b{flex:none;width:36px;height:36px;display:grid;place-items:center;background:var(--ink);color:#fff;font:400 20px/1 var(--jua)}
+/* ---------- 시안 A: 연구원 노트 (모눈 종이를 따라 아래로 읽는 한 장) ---------- */
+#A{max-width:780px;margin:0 auto;background-color:var(--paper);background-image:var(--squares);background-size:24px 24px;padding:36px 30px;display:flex;flex-direction:column;gap:42px;border-left:3px solid var(--ink);border-right:3px solid var(--ink)}
+#A .hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:15px}
+#A .row{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;gap:15px 12px;padding-bottom:18px}
+#A .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#A .three div{padding:6px}
+#A .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+/* ---------- 시안 B: 게임기 소개 (어두운 바탕에 게임 화면을 크게, 미생물은 카드로) ---------- */
+#B{background:var(--navy);color:#fff}
+#B .in{max-width:1020px;margin:0 auto;padding:42px 24px}
+#B .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:36px;align-items:center}
+#B .title{color:#fff;text-shadow:3px 3px 0 #1B2540}
+#B .hero p{margin:15px 0 21px;font-size:18px;line-height:27px}
+#B .hero .shot img{border-width:6px;border-color:#1B2540}
+#B .light{background-color:var(--paper);background-image:var(--squares);background-size:24px 24px;color:var(--ink)}
+#B .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}
+#B .card{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:13px;line-height:18px;min-height:210px}
+#B .card img{zoom:2;height:66px;object-fit:contain}
+#B .card b{font:400 16px/21px var(--jua)}
+#B .days{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px;list-style:none}
+#B .days li{background:#2B3858;padding:12px;border-top:6px solid var(--agar);font-size:14px;line-height:21px}
+#B .days b{display:block;font:400 18px/27px var(--jua);color:var(--agar)}
+#B .gal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:15px}
+/* ---------- 시안 C: 게임 창 하나 (스크롤 없이, 게임처럼 탭을 눌러 넘겨 봄) ---------- */
+#C{min-height:calc(100vh - 54px);display:grid;place-items:center;padding:24px 12px}
+#C .win{width:750px;max-width:100%;border:solid;border-width:12px 18px 18px 12px;border-image:url(../../../public/sprites/ui-11.png) 4 6 6 4 fill}
+#C .win>div{background-color:var(--paper)}
+#C .win{background-image:none}
+#C .top{display:flex;align-items:center;gap:9px;padding:12px 12px 0}
+#C .top .title{font-size:30px;line-height:42px;text-shadow:2px 2px 0 var(--agar);margin-right:auto}
+#C .tabs{display:flex;gap:6px}
+#C .tabs .btn{min-height:45px;font-size:17px;padding:0 9px}
+#C .page{height:456px;padding:12px;display:grid;gap:12px}
+#C .p1{grid-template-columns:1fr 1fr;align-items:center}
+#C .p1 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:0 0;justify-items:center}
+#C .p1 .mb{width:96px;height:114px}
+#C .p2{grid-template-columns:repeat(3,1fr);align-content:center}
+#C .p3{grid-template-columns:1fr;align-content:center}
+#C .p3 .steps p{font-size:14px;line-height:20px}
+#C .bottom{display:flex;align-items:center;gap:12px;padding:0 12px 12px}
+#C .bottom .warn{margin-right:auto}
+@media (max-width:760px){#A .three,#A .gal,#B .hero,#B .gal{grid-template-columns:1fr}#B .cards{grid-template-columns:1fr 1fr}#B .days{grid-template-columns:1fr}.title{font-size:42px;line-height:48px}#C .page{height:auto}#C .p1,#C .p2{grid-template-columns:1fr}#C .top{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="demo"><span>시안 고르기 (실제 페이지에는 없는 줄이에요)</span><button class="btn n-sel" data-v="A">A · 연구원 노트</button><button class="btn n-btn" data-v="B">B · 게임기 소개</button><button class="btn n-btn" data-v="C">C · 게임 창 하나</button></div>
+
+<main id="A">
+ <section class="hero">
+  <h1 class="title">Pet your<br>colony pet!</h1>
+  <p>랜덤으로 분양받은 미생물을 5일 동안 돌보는 도트 육성 게임</p>
+  <div class="row"><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-pink.png)"></i><img src="../../../public/sprites/ecoli-s.png" alt=""><figcaption>E. coli</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-violet.png)"></i><img src="../../../public/sprites/bsub-s.png" alt=""><figcaption>B. subtilis</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-blue.png)"></i><img src="../../../public/sprites/cglu-s.png" alt=""><figcaption>C. glutamicum</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-rose.png)"></i><img src="../../../public/sprites/smar-s.png" alt=""><figcaption>S. marcescens</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-teal.png)"></i><img src="../../../public/sprites/pen-s.png" alt=""><figcaption>P. chrysogenum</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-cream.png)"></i><img src="../../../public/sprites/yeast-s.png" alt=""><figcaption>S. cerevisiae</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-gray.png)"></i><img src="../../../public/sprites/anig-s.png" alt=""><figcaption>A. niger</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-peach.png)"></i><img src="../../../public/sprites/kpha-s.png" alt=""><figcaption>K. phaffii</figcaption></figure></div>
+  <div><a class="btn n-go cta">게임 시작하기</a> <a class="btn n-btn cta">사용설명서</a></div>
+ </section>
+ <section><h2>어떤 게임인가요?</h2>
+  <div class="three">
+   <div class="n-panel"><h3>분양받기</h3><p>미생물 8종 가운데 하나를 랜덤으로 만나요. 내가 직접 만든 미생물도 키울 수 있어요.</p></div>
+   <div class="n-panel"><h3>5일 돌보기</h3><p>집(배지)을 고르고, 밥을 주고, 침입자를 약으로 막아요.</p></div>
+   <div class="n-panel"><h3>도감 채우기</h3><p>끝까지 키우면 도감에 등록되고, 그 미생물로 무엇을 만드는지 미니게임으로 배워요.</p></div>
+  </div>
+ </section>
+ <section><h2>게임 화면 미리보기</h2><div class="gal"><figure class="shot"><img src="landing-images/04-feed.jpg" alt="밥 주기 화면"><figcaption>밥 주기</figcaption></figure><figure class="shot"><img src="landing-images/05-invasion.jpg" alt="침입자 발견 화면"><figcaption>침입자 발견</figcaption></figure><figure class="shot"><img src="landing-images/06-result.jpg" alt="5일 뒤 결과 화면"><figcaption>5일 뒤 결과</figcaption></figure><figure class="shot"><img src="landing-images/07-dex.jpg" alt="도감 화면"><figcaption>도감</figcaption></figure><figure class="shot"><img src="landing-images/09-meet.jpg" alt="나의 미생물 만나기 화면"><figcaption>나의 미생물 만나기</figcaption></figure><figure class="shot"><img src="landing-images/10-minigame.jpg" alt="미니게임 화면"><figcaption>미니게임</figcaption></figure></div></section>
+ <section><h2>사용설명서</h2><ol class="steps"><li><b>1</b><div><h3>집 고르기</h3><p>분양받은 미생물에게 맞는 배지를 고르고, 막대로 문질러 심어요.</p></div></li><li><b>2</b><div><h3>밥 주기</h3><p>하루에 한 번 밥을 줘요. 같은 밥만 주면 덜 자라요.</p></div></li><li><b>3</b><div><h3>침입자 막기</h3><p>2일째와 4일째에 침입자가 와요. 내 친구는 지키고 침입자만 없애는 약을 골라요.</p></div></li><li><b>4</b><div><h3>5일 버티기</h3><p>하트 3개를 지키며 5일을 보내면 크기에 따라 S, A, D 등급을 받아요.</p></div></li><li><b>5</b><div><h3>도감과 미니게임</h3><p>끝까지 키우면 도감에 등록돼요. 미니게임, 도전 과제, 나의 미생물 만나기가 열려요.</p></div></li></ol></section>
+ <p class="warn">게임 속 과정은 실제 실험을 단순하게 줄인 것이에요. 현실에서 따라 하지 마세요.</p>
+</main>
+
+<main id="B" hidden>
+ <div class="in hero">
+  <div><h1 class="title">콜로니 키우기</h1><p>미생물 친구를 분양받아 5일 동안 지켜 주세요.<br>실험실에 가지 않아도, 밥을 주고 침입자를 막으며 생명공학을 만나요.</p><a class="btn n-go cta">게임 시작하기</a></div>
+  <figure class="shot"><img src="landing-images/04-feed.jpg" alt=" 화면"><figcaption></figcaption></figure>
+ </div>
+ <div class="light"><div class="in"><h2>만날 수 있는 미생물 8종</h2><div class="cards"><div class="card n-panel"><img src="../../../public/sprites/ecoli-happy.png" alt=""><b>E. coli</b><span>사람 인슐린을 만드는 데 쓰여요.</span></div><div class="card n-panel"><img src="../../../public/sprites/bsub-happy.png" alt=""><b>B. subtilis</b><span>콩을 발효시켜 청국장과 낫토를 만들어요.</span></div><div class="card n-panel"><img src="../../../public/sprites/cglu-happy.png" alt=""><b>C. glutamicum</b><span>조미료와 사료에 넣는 아미노산을 만들어요.</span></div><div class="card n-panel"><img src="../../../public/sprites/smar-happy.png" alt=""><b>S. marcescens</b><span>붉은 색소를 약으로 쓰려는 연구가 있어요.</span></div><div class="card n-panel"><img src="../../../public/sprites/pen-happy.png" alt=""><b>P. chrysogenum</b><span>항생제 페니실린을 만드는 데 쓰여요.</span></div><div class="card n-panel"><img src="../../../public/sprites/yeast-happy.png" alt=""><b>S. cerevisiae</b><span>빵, 맥주, 와인을 만드는 데 쓰여요.</span></div><div class="card n-panel"><img src="../../../public/sprites/anig-happy.png" alt=""><b>A. niger</b><span>구연산을 만드는 데 쓰여요.</span></div><div class="card n-panel"><img src="../../../public/sprites/kpha-happy.png" alt=""><b>K. phaffii</b><span>약과 효소가 되는 단백질을 만들어요.</span></div></div></div></div>
+ <div class="in"><h2>5일 동안 이렇게 해요</h2>
+  <ol class="days"><li><b>1. 집 고르기</b>분양받은 미생물에게 맞는 배지를 고르고, 막대로 문질러 심어요.</li><li><b>2. 밥 주기</b>하루에 한 번 밥을 줘요. 같은 밥만 주면 덜 자라요.</li><li><b>3. 침입자 막기</b>2일째와 4일째에 침입자가 와요. 내 친구는 지키고 침입자만 없애는 약을 골라요.</li><li><b>4. 5일 버티기</b>하트 3개를 지키며 5일을 보내면 크기에 따라 S, A, D 등급을 받아요.</li><li><b>5. 도감과 미니게임</b>끝까지 키우면 도감에 등록돼요. 미니게임, 도전 과제, 나의 미생물 만나기가 열려요.</li></ol>
+ </div>
+ <div class="light"><div class="in"><h2>게임 화면 미리보기</h2><div class="gal"><figure class="shot"><img src="landing-images/05-invasion.jpg" alt="침입자 발견 화면"><figcaption>침입자 발견</figcaption></figure><figure class="shot"><img src="landing-images/06-result.jpg" alt="5일 뒤 결과 화면"><figcaption>5일 뒤 결과</figcaption></figure><figure class="shot"><img src="landing-images/07-dex.jpg" alt="도감 화면"><figcaption>도감</figcaption></figure><figure class="shot"><img src="landing-images/09-meet.jpg" alt="나의 미생물 만나기 화면"><figcaption>나의 미생물 만나기</figcaption></figure></div>
+  <p class="warn" style="margin-top:18px">게임 속 과정은 실제 실험을 단순하게 줄인 것이에요. 현실에서 따라 하지 마세요.</p></div></div>
+</main>
+
+<main id="C" hidden>
+ <div class="win">
+  <div class="top"><h1 class="title">Pet your colony pet!</h1><div class="tabs"><button class="btn n-sel" data-p="1">소개</button><button class="btn n-btn" data-p="2">미리보기</button><button class="btn n-btn" data-p="3">사용설명서</button></div></div>
+  <div class="page p1" data-page="1"><div><h2>미생물을 분양받아<br>5일 동안 지켜 주세요</h2><p class="n-msg" style="margin-top:12px;padding:3px 6px">집(배지)을 고르고, 밥을 주고, 침입자를 약으로 막아요. 끝까지 키우면 도감에 등록돼요.</p></div><div class="row"><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-pink.png)"></i><img src="../../../public/sprites/ecoli-s.png" alt=""><figcaption>E. coli</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-violet.png)"></i><img src="../../../public/sprites/bsub-s.png" alt=""><figcaption>B. subtilis</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-blue.png)"></i><img src="../../../public/sprites/cglu-s.png" alt=""><figcaption>C. glutamicum</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-rose.png)"></i><img src="../../../public/sprites/smar-s.png" alt=""><figcaption>S. marcescens</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-teal.png)"></i><img src="../../../public/sprites/pen-s.png" alt=""><figcaption>P. chrysogenum</figcaption></figure><figure class="mb"><i style="background-image:url(../../../public/sprites/blots-cream.png)"></i><img src="../../../public/sprites/yeast-s.png" alt=""><figcaption>S. cerevisiae</figcaption></figure></div></div>
+  <div class="page p2" data-page="2" hidden><figure class="shot"><img src="landing-images/04-feed.jpg" alt="밥 주기 화면"><figcaption>밥 주기</figcaption></figure><figure class="shot"><img src="landing-images/05-invasion.jpg" alt="침입자 발견 화면"><figcaption>침입자 발견</figcaption></figure><figure class="shot"><img src="landing-images/06-result.jpg" alt="5일 뒤 결과 화면"><figcaption>5일 뒤 결과</figcaption></figure></div>
+  <div class="page p3" data-page="3" hidden><ol class="steps"><li><b>1</b><div><h3>집 고르기</h3><p>분양받은 미생물에게 맞는 배지를 고르고, 막대로 문질러 심어요.</p></div></li><li><b>2</b><div><h3>밥 주기</h3><p>하루에 한 번 밥을 줘요. 같은 밥만 주면 덜 자라요.</p></div></li><li><b>3</b><div><h3>침입자 막기</h3><p>2일째와 4일째에 침입자가 와요. 내 친구는 지키고 침입자만 없애는 약을 골라요.</p></div></li><li><b>4</b><div><h3>5일 버티기</h3><p>하트 3개를 지키며 5일을 보내면 크기에 따라 S, A, D 등급을 받아요.</p></div></li><li><b>5</b><div><h3>도감과 미니게임</h3><p>끝까지 키우면 도감에 등록돼요. 미니게임, 도전 과제, 나의 미생물 만나기가 열려요.</p></div></li></ol></div>
+  <div class="bottom"><p class="warn">게임 속 과정은 실제 실험을 단순하게 줄인 것이에요.<br>현실에서 따라 하지 마세요.</p><a class="btn n-go cta">게임 시작하기</a></div>
+ </div>
+</main>
+<script>
+const show=v=>{for(const m of document.querySelectorAll("main"))m.hidden=m.id!==v;for(const b of document.querySelectorAll("[data-v]")){const on=b.dataset.v===v;b.className="btn "+(on?"n-sel":"n-btn")}scrollTo(0,0)};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{for(const p of document.querySelectorAll("[data-page]"))p.hidden=p.dataset.page!==b.dataset.p;for(const t of document.querySelectorAll("[data-p]"))t.className="btn "+(t===b?"n-sel":"n-btn")});
+if(location.hash)show(location.hash.slice(1));
+</script>
+</body>
+</html>

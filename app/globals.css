@@ -228,6 +228,31 @@ button.dex:active{transform:translateY(3px)}
 @media (prefers-reduced-motion:reduce){.body,.bug,.eat .body,.spin{animation:none}.bar .fill{transition:none}}
 
 /* 좁은 화면 */
+/* 나의 미생물 만나기: 장면이 화면을 꽉 채우고, 제목과 말풍선은 그 위에 얹는다 */
+.scr.meet{width:100vw;max-width:100vw;min-height:0;height:720px;padding:0;overflow:hidden;display:block}
+.mbar{position:absolute;left:max(12px,calc(50% - 168px));top:12px;z-index:10}
+.mscn{position:relative;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none}
+.mscn canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mbig{position:absolute;z-index:1;pointer-events:none;display:block}
+.mfloor{z-index:2}.marm{z-index:840}.mair{z-index:900}
+.mfist{position:absolute;left:0;top:0;z-index:850;pointer-events:none;display:block}
+.mic{position:absolute;left:0;top:0;border:0;padding:0;display:grid;place-items:end center;touch-action:none;cursor:grab;min-width:48px;min-height:48px;-webkit-touch-callout:none}
+.mic.drag{cursor:grabbing;z-index:800!important}
+.mic i{position:absolute;left:50%;bottom:-3px;height:6px;background:#E5AFA3;transform:translateX(-50%)}
+.mic span{position:relative;display:block;transform-origin:50% 100%}
+.mic img{display:block;pointer-events:none;-webkit-user-drag:none;transform-origin:50% 100%;animation:mbreathe 1.8s ease-in-out infinite}
+@keyframes mbreathe{50%{transform:scale(1.03,.97)}}
+.mic.busy img,.mic.drag img{animation:none}
+.mside{position:absolute;left:max(12px,calc(50% - 168px));right:max(12px,calc(50% - 168px));bottom:0;z-index:10;display:flex;flex-direction:column;gap:6px}
+.msay{min-height:90px;padding:0 6px}
+.msay b{display:block;font:400 20px/27px var(--jua)}
+.mwarn{align-self:center;margin:0 0 6px;padding:0 6px;background:var(--white);color:var(--redt);font-size:14px;line-height:18px;text-align:center}
+.mcount{font:400 20px/30px var(--jua);min-width:78px;text-align:center;padding:0 6px}
+.mtiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mtile{flex-direction:column;justify-content:space-between;gap:0;height:165px;white-space:nowrap;font-size:15px;line-height:18px;overflow:hidden}
+.mtile.off{opacity:.5}
+.mart{position:relative;display:block;flex:none;width:138px;height:120px;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.mic img{animation:none}}
 @media (max-width:359px){#frame{zoom:.88}}
 /* 넓은 화면: 왼쪽 캐릭터, 오른쪽 조작 */
 @media (min-width:800px){
@@ -236,6 +261,12 @@ body{background:#D7ECE2;display:flex;align-items:center;justify-content:center;p
 .scr{min-height:630px;background-color:var(--paper);background-image:linear-gradient(var(--grid) 3px,transparent 3px),linear-gradient(90deg,var(--grid) 3px,transparent 3px);background-size:24px 24px;background-position:-3px -3px}
 .scr.two{width:720px;flex-direction:row;gap:24px}
 .scr.two>.pane{flex:none;width:336px}
+.scr.meet{width:720px;height:630px}
+.mbar{left:12px}
+.mside{left:auto;right:12px;bottom:12px;width:264px}
+.scr.meetpick{width:720px}
+.mtiles{grid-template-columns:repeat(4,1fr)}
+.mdone{align-self:flex-end;width:264px}
 .scr.chs{width:720px}
 .chtop{flex-direction:row;gap:24px}
 .chtop>.pane{flex:none;width:336px}

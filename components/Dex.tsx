@@ -10,7 +10,7 @@ import { Icon, Sprite } from "./Sprite";
 
 const GRADE_CLASS: Record<string, string> = { S: "s", A: "a", D: "d", B: "d" };
 
-export default function Dex({ onHome, onMini, onWrong }: { onHome: () => void; onMini: (id: string) => void; onWrong: () => void }) {
+export default function Dex({ onHome, onMini, onWrong, onMeet }: { onHome: () => void; onMini: (id: string) => void; onWrong: () => void; onMeet: () => void }) {
   const [records, setRecords] = useState(loadRecords);
   const [best] = useState(loadMiniBest);
   const [sure, setSure] = useState(false);
@@ -83,6 +83,7 @@ export default function Dex({ onHome, onMini, onWrong }: { onHome: () => void; o
         )}
       </div>
       <div className="pane">
+        <button className="btn n-go cta" onClick={onMeet}>나의 미생물 만나기</button>
         <button className="btn n-btn" onClick={onWrong}><Icon name="note" /> 틀린 문제 노트 <small className="bn">{mistakes(records).length}개</small></button>
         <div className="bar2">
           <h2 className="ask mb-0">기록 <small>최근 50판</small></h2>

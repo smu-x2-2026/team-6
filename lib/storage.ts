@@ -65,3 +65,7 @@ export function openChallenge(now = new Date()): Progress {
   if (won) save("colonyChallenge", progress);
   return progress;
 }
+
+/** 손에 올린 친구(나의 미생물 만나기). 저장된 적이 없으면 null */
+export const loadHand = () => load<unknown>("colonyHand", null);
+export const saveHand = (ids: string[]) => save("colonyHand", ids);

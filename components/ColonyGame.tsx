@@ -9,6 +9,7 @@ import Dex from "./Dex";
 import Home from "./Home";
 import { FlipQuestion, Incubate } from "./Incubator";
 import Maker from "./maker/Maker";
+import Meet from "./meet/Meet";
 import MiniGame from "./mini/MiniGame";
 import Note from "./Note";
 import Play from "./Play";
@@ -17,7 +18,7 @@ import { play, unlock } from "./sound";
 import WrongNote from "./WrongNote";
 import { spriteNames } from "./Sprite";
 
-type Screen = { at: "home" } | { at: "dex" } | { at: "challenge" } | { at: "maker" } | { at: "play" } | { at: "mini"; id: string };
+type Screen = { at: "home" } | { at: "dex" } | { at: "challenge" } | { at: "maker" } | { at: "meet" } | { at: "play" } | { at: "mini"; id: string };
 type Overlay = { at: "smear"; keyboard: boolean } | { at: "flip" } | { at: "incubate"; next: number } | null;
 
 export default function ColonyGame() {
@@ -96,7 +97,8 @@ export default function ColonyGame() {
       <div id="frame" inert={overlay !== null || note || wrong}>
         {screen.at === "home" && <Home onStart={start} onDex={() => go({ at: "dex" })} onMaker={() => go({ at: "maker" })} onChallenge={() => go({ at: "challenge" })} />}
         {screen.at === "maker" && <Maker onHome={home} onPlay={(id) => start(false, id)} />}
-        {screen.at === "dex" && <Dex onHome={home} onMini={(id) => go({ at: "mini", id })} onWrong={() => setWrong(true)} />}
+        {screen.at === "dex" && <Dex onHome={home} onMini={(id) => go({ at: "mini", id })} onWrong={() => setWrong(true)} onMeet={() => go({ at: "meet" })} />}
+        {screen.at === "meet" && <Meet onDex={() => go({ at: "dex" })} />}
         {screen.at === "challenge" && <Challenge onHome={home} onStart={start} onMaker={() => go({ at: "maker" })} />}
         {screen.at === "mini" && <MiniGame id={screen.id} hard={hard} onDex={() => go({ at: "dex" })} />}
         {screen.at === "play" && game && (

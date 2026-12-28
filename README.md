@@ -6,6 +6,32 @@
 ## 한 줄 소개
 ___(누구)의 ___ 문제를 ___로 푼다
 
+## 게임 화면 · 콜로니 키우기
+
+랜덤으로 분양받은 미생물을 5일 동안 돌보는 도트 육성 게임입니다. 아래는 실제 게임을 실행해서 찍은 화면입니다(2026-12-28, PC 화면).
+
+| 첫 화면 | 분양받고 집(배지) 고르기 | 배지에 문지르기 |
+|:---:|:---:|:---:|
+| <img src="docs/screens/01-home.jpg" width="200" alt="첫 화면"> | <img src="docs/screens/02-adopt.jpg" width="300" alt="분양받고 배지 고르기"> | <img src="docs/screens/03-smear.jpg" width="220" alt="배지에 문지르기"> |
+
+| 밥 주기 | 침입자 발견 | 5일 뒤 결과 |
+|:---:|:---:|:---:|
+| <img src="docs/screens/04-feed.jpg" width="280" alt="밥 주기"> | <img src="docs/screens/05-invasion.jpg" width="280" alt="침입자 발견"> | <img src="docs/screens/06-result.jpg" width="280" alt="결과 화면"> |
+
+| 도감 | 도전 과제 | 나의 미생물 만나기 |
+|:---:|:---:|:---:|
+| <img src="docs/screens/07-dex.jpg" width="260" alt="도감"> | <img src="docs/screens/08-challenge.jpg" width="260" alt="도전 과제"> | <img src="docs/screens/09-meet.jpg" width="280" alt="나의 미생물 만나기"> |
+
+| 미니게임 (인슐린 만들기) | 미생물 만들기 |
+|:---:|:---:|
+| <img src="docs/screens/10-minigame.jpg" width="280" alt="미니게임"> | <img src="docs/screens/11-maker.jpg" width="280" alt="미생물 만들기"> |
+
+### 게임 파일
+
+- 내려받기: [`docs/game/colony-pet-game.zip`](docs/game/colony-pet-game.zip) (2026-12-28 기준, `feat/microbe-meet` 브랜치의 코드 그대로)
+- 실행: 압축을 풀고 그 폴더에서 `npm install` → `npm run dev` → 브라우저에서 `http://localhost:3000`
+- 배포하지 않고 내 컴퓨터에서만 돌립니다. 기록은 브라우저에만 저장됩니다.
+
 ## 조원과 역할
 | GitHub 아이디 | 역할 | 맡은 기능 |
 |---|---|---|

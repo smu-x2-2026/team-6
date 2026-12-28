@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 미생물 만나기 · 화면 시안</title>
+<!-- 글꼴은 인터넷에서 불러옴. 인터넷이 없으면 다른 글꼴로 보임 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{--ink:#22314D;--paper:#F7F9EE;--grid:#E2ECDD;--white:#FFFEF7;--agar:#F6D36F;--jua:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+--squares:linear-gradient(var(--grid) 3px,transparent 3px),linear-gradient(90deg,var(--grid) 3px,transparent 3px)}
+*{box-sizing:border-box}
+/* 격자는 한 곳에서만 그린다. 좁은 화면은 body, 넓은 화면은 틀 안(.scr). 겹쳐 그리면 줄이 어긋난다 */
+body{margin:0;color:var(--ink);font:400 17px/24px var(--jua);word-break:keep-all;background-color:var(--paper);background-image:var(--squares);background-size:24px 24px;background-position:-3px -3px}
+h1,h2,p{margin:0;font-weight:400}
+button{font:inherit;color:inherit;background:none;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #2A6BB4;outline-offset:3px}
+img,canvas{image-rendering:pixelated;display:block}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:51px;white-space:nowrap;border:solid;border-width:9px 9px 15px}
+.btn:active{transform:translateY(3px)}
+.n-btn{border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAJCAYAAAD+WDajAAAARElEQVR4XmNkgAIlQ9//MPa985sZYWywxP9/3+EYrhBdAqYIJM4E144FkC/JAjLtzK0buE0HWX76xnk4hrkW7h9s/gQA0l4+MJSlQuIAAAAASUVORK5CYII=) 3 3 5 3 fill}.n-go{border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAJCAYAAAD+WDajAAAAYUlEQVR4XmNkgAIlQ9//MPa985sZQWwWEAGSMGi2h8kxMNQy/AcpYIFJnL12GS5pDFJYy/CfCSSCLIHMB0viAnglwQ76dOEehmZBBgEGJpCrBK8LoEiC+CBxsH9g3kH3JwAJ1iRcLHZthQAAAABJRU5ErkJggg==) 3 3 5 3 fill;color:#fff}.n-sel{border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAJCAYAAAD+WDajAAAAWklEQVR4XmNkgAIlQ9//MPa985sZQWwWEAGSMLT2hcmBwH+QAhaYxJ2bV+CSUIX/mUAiyBLIfLAkLoBXEuygF/fOY2jm5hNgYAK5CsRABiA+SBzsH5h30P0JAKJVIUx0TwrhAAAAAElFTkSuQmCC) 3 3 5 3 fill;color:#fff}
+.n-panel{border:solid;border-width:9px 15px 15px 9px;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAYklEQVR4XmNkgAIlQ9//MPa985sZYWw4ACn4/+87HCNrAAN0BTDFyAqZMIxFAkqGvnogLl5FUJv0mECOVDYOQzEQyteHCcJ9geZYuAIQQPEqzA3I4N75zZdQ3AQSQFcA4gMAdAg71lvI5hgAAAAASUVORK5CYII=) 3 5 5 3 fill}
+.n-msg{border:9px solid;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAHCAYAAADEUlfTAAAAOklEQVR4XmNkgIKVldL/Yezw9qeMMDZY4v/nQ3AMU8gIYoRVLYcrhIFVbZEMTBiiSACvJBjgtBOfawE+Lixm/fx6zAAAAABJRU5ErkJggg==) 3 fill;padding:0 6px}
+.sq{width:51px;flex:none}
+.bar{display:flex;align-items:center;gap:9px;min-height:51px}
+h1{font-size:26px;line-height:36px}
+h2{font-size:21px;line-height:27px}
+.demo{max-width:756px;margin:0 auto;padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.demo .btn{min-height:48px;padding:0 6px}
+.demo p{width:100%}
+#frame{margin:0 auto;width:360px;max-width:100%}
+.scr{padding:12px}
+/* 도감 */
+#dex{display:flex;flex-direction:column;gap:18px}
+.pane{width:336px;max-width:100%;display:flex;flex-direction:column;gap:9px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:138px;font-size:16px}
+.card.none{color:#5C696E}
+#meet{min-height:60px;font-size:22px}
+.rec{display:flex;justify-content:space-between}
+/* 손: 좁은 화면에서는 장면이 화면 폭을 꽉 채운다(왼팔이 화면 왼쪽 끝에서 들어온다) */
+#hand{position:relative;padding:0;overflow:hidden}
+#hand .bar{position:absolute;left:max(12px,calc(50% - 168px));top:12px;z-index:10}
+#scene{position:relative;isolation:isolate;overflow:hidden;height:720px;image-rendering:pixelated;user-select:none;-webkit-user-select:none}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#big{position:absolute;top:0;z-index:1;pointer-events:none}
+#floor{z-index:2}#arm{z-index:840}#air{z-index:900}
+#fist{position:absolute;left:0;top:0;z-index:850;pointer-events:none}
+.mic{position:absolute;left:0;top:0;border:0;display:grid;place-items:end center;touch-action:none;cursor:grab;min-width:48px;min-height:48px;-webkit-touch-callout:none}
+.mic.drag{cursor:grabbing;z-index:800!important}
+.mic i{position:absolute;left:50%;bottom:-3px;height:6px;background:#E5AFA3;transform:translateX(-50%)}
+.mic span{position:relative;display:block;transform-origin:50% 100%}
+.mic img{pointer-events:none;-webkit-user-drag:none;transform-origin:50% 100%;animation:breathe 1.8s ease-in-out infinite}
+.mic.busy img,.mic.drag img{animation:none}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}
+@media (prefers-reduced-motion:reduce){.mic img{animation:none}}
+#say{min-height:90px}
+/* 화면 맨 아래 경고: 작은 빨간 글씨 */
+.warn{align-self:center;margin:0 0 6px;padding:0 6px;background:#FFFEF7;color:#B5301F;font-size:14px;line-height:18px;text-align:center}
+#say b{display:block;font-weight:400;font-size:20px;line-height:27px}
+.side{position:absolute;left:max(12px,calc(50% - 168px));right:max(12px,calc(50% - 168px));bottom:0;z-index:10;display:flex;flex-direction:column;gap:6px}
+.nd{color:#4A5A66;font-size:15px;line-height:21px}
+/* 손에 올릴 친구 고르기 */
+#pick{display:flex;flex-direction:column;gap:9px}
+#pick .bar{justify-content:space-between}
+#count{font-size:20px;line-height:30px;min-width:78px;text-align:center}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{flex-direction:column;justify-content:space-between;height:114px;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:15px;line-height:18px}
+.tile img{max-height:57px;object-fit:contain}
+.tile.off{opacity:.5}
+#done{min-height:60px;font-size:22px}
+@media (min-width:800px){
+body{background:#D7ECE2;padding:6px 0 24px}
+#frame{width:750px;border:solid;border-width:12px 18px 18px 12px;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAAaElEQVR4XmNkQAJKhr7/Ydx75zczIsuBABNMAFkhCKDz4YqxSWDTwIRLITYb4c7AB5QMfW1Q3EwIgDQwYfM1GrCF8cHOwKMBrhDFGVg0oCi8d37zEYyAh3kGGYAUYvUgTAIpJsEKQQAAkKMkzQ2kBekAAAAASUVORK5CYII=) 4 6 6 4 fill}
+.scr{padding:0;min-height:552px;background-color:var(--paper);background-image:var(--squares);background-size:24px 24px;background-position:-3px -3px}
+#dex{flex-direction:row;gap:24px;padding:12px}
+#hand{height:552px}
+#hand .bar{left:12px}
+#scene{height:552px}
+.side{left:auto;right:12px;bottom:12px;width:264px}
+#pick{padding:12px;min-height:552px}
+#tiles{grid-template-columns:repeat(5,1fr)}
+#done{margin-top:auto;align-self:flex-end;width:264px}
+}
+</style>
+</head>
+<body>
+<div class="demo"><p>시안 확인용 버튼이에요. 실제 게임에는 없어요.</p><button class="btn" data-set="all">여러 마리</button><button class="btn" data-set="some">조금 모았을 때</button><button class="btn" data-set="none">아직 없을 때</button></div>
+<div id="frame">
+<main class="scr" id="dex">
+ <div class="pane"><div class="bar"><h1>도감</h1></div><div class="cards" id="cards"></div></div>
+ <div class="pane"><button class="btn n-go" id="meet">나의 미생물 만나기</button><h2>기록 (예시)</h2><div id="recs" class="pane"></div></div>
+</main>
+<main class="scr" id="hand" hidden>
+ <div class="bar"><button class="btn n-btn sq" id="back" aria-label="도감으로">←</button><h1>나의 미생물</h1></div>
+ <div id="scene"><img id="big" alt=""><canvas id="floor"></canvas><canvas id="arm"></canvas><img id="fist" alt=""><canvas id="air"></canvas></div>
+ <div class="side"><div class="n-msg" id="say" aria-live="polite"></div><button class="btn n-btn" id="choose">손에 올릴 친구 고르기</button><p class="warn">경고! 현실에서 따라하지 마세요</p></div>
+</main>
+<main class="scr" id="pick" hidden>
+ <div class="bar"><h1>손에 올릴 친구</h1><span class="n-msg" id="count"></span></div>
+ <p class="nd" id="tip" aria-live="polite"></p>
+ <div id="tiles"></div>
+ <button class="btn n-go" id="done">다 골랐어요</button>
+</main>
+</div>
+<script>
+const IMG={"wide-rest": ["images/left-hand/wide-rest.png", 67, 56], "wide-half": ["images/left-hand/wide-half.png", 72, 42], "wide-point": ["images/left-hand/wide-point.png", 81, 42], "wide-bend": ["images/left-hand/wide-bend.png", 78, 42], "wide-open": ["images/left-hand/wide-open.png", 70, 44], "wide-pinch": ["images/left-hand/wide-pinch.png", 65, 44], "tall-rest": ["images/left-hand/tall-rest.png", 41, 34], "tall-half": ["images/left-hand/tall-half.png", 44, 26], "tall-point": ["images/left-hand/tall-point.png", 50, 26], "tall-bend": ["images/left-hand/tall-bend.png", 47, 26], "tall-open": ["images/left-hand/tall-open.png", 43, 27], "tall-pinch": ["images/left-hand/tall-pinch.png", 40, 27], "ecoli-a": ["images/microbes/ecoli-a.png", 32, 14], "ecoli-b": ["images/microbes/ecoli-b.png", 32, 14], "ecoli-sil": ["images/microbes/ecoli-sil.png", 32, 14], "bsub-a": ["images/microbes/bsub-a.png", 29, 14], "bsub-b": ["images/microbes/bsub-b.png", 29, 14], "bsub-sil": ["images/microbes/bsub-sil.png", 29, 14], "cglu-a": ["images/microbes/cglu-a.png", 26, 28], "cglu-b": ["images/microbes/cglu-b.png", 26, 28], "cglu-sil": ["images/microbes/cglu-sil.png", 26, 28], "smar-a": ["images/microbes/smar-a.png", 28, 11], "smar-b": ["images/microbes/smar-b.png", 28, 11], "smar-sil": ["images/microbes/smar-sil.png", 28, 11], "pen-a": ["images/microbes/pen-a.png", 22, 28], "pen-b": ["images/microbes/pen-b.png", 22, 28], "pen-sil": ["images/microbes/pen-sil.png", 22, 28], "yeast-a": ["images/microbes/yeast-a.png", 20, 18], "yeast-b": ["images/microbes/yeast-b.png", 20, 18], "yeast-sil": ["images/microbes/yeast-sil.png", 20, 18], "anig-a": ["images/microbes/anig-a.png", 24, 38], "anig-b": ["images/microbes/anig-b.png", 24, 38], "anig-sil": ["images/microbes/anig-sil.png", 24, 38], "kpha-a": ["images/microbes/kpha-a.png", 24, 16], "kpha-b": ["images/microbes/kpha-b.png", 24, 16], "kpha-sil": ["images/microbes/kpha-sil.png", 24, 16], "my1-a": ["images/microbes/my1-a.png", 49, 31], "my1-b": ["images/microbes/my1-b.png", 49, 31], "my2-a": ["images/microbes/my2-a.png", 46, 30], "my2-b": ["images/microbes/my2-b.png", 46, 30], "my3-a": ["images/microbes/my3-a.png", 39, 29], "my3-b": ["images/microbes/my3-b.png", 39, 29], "wide": ["images/big-hand/wide.png", 240, 184], "wide-mask": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAAC4AQAAAAD1JVw+AAAChklEQVR4nN2XS3LbMAyGQVqTaNEZe5ldfITcwLpZfRQfhTdoj6Cll1p4ofFQRIaUYgF8oFEd1ZliE4mffhAGQZAB+F62bSWq0N6edYqfyGAGv4CS8B4AXk0RNwDH9m18rpLAHABs4EdBHQaqnNdgW0TEX4gF/OoxIh7zzn3cU4D5yOlnCR5VALs85lbEdX54Chx7WV39zdyKA74kyl0kXyHhk2Wcv8lzN2KcCokdE3X6KzV9qWRcJ3FoMRhgeFxjakvU+7vUzVI1M5pTNPdU6mKsGDEL1cuxitsKJyvNjXepXYL1ArWFw9zWg23ocnfgN2lR3W0AjkLkla+9Im5rX9hFbHbxrmGhwcH3Nl3Yv+iLvio2Huer2jI1ncr55dYM0x1oxz+6sMV6Lfal7jmETz56ot92ifM6ThowzDvmLsZs85vE+XiwfZj/lVgKHOFnSJ140DuyiZ7Hs+fmCwCGata8UIpBRpck7XlAZ2zS8V7eRB2djpoLK2JmNe87UJPUJXWILhRWcZcovyJIfPKsBBvK9xNvljjPnPZnuXm0MjYktC1N0WiKqNMzDOXGdZVxL+NOxqfcPY0Uq6hGGV9l3Mv4N8NJTk2xLQUD0fnAcVxLVlafObbZlKqP103EFVe7XGRQmttGGHORgS40plPs7oDUIFa3mchgxmxNLglmWe0SbHORqezNAXWinv6XCHb7UmfL4wKpkeZjMuqhKdTZZKHVeZuD1HHhsweGMVouKKz3KTcI4fxgU2fVVxmfZbwX8QAitjI+y7iVcSNipC+LL4OOvqjE70CvQv/s+v4pbEtYfUb9GKzXdL4qrtZ0/khcf4Hzap3QvjHePXDu/xbvv8A5G/mD+h0XEmC5oEwLqwAAAABJRU5ErkJggg==", 240, 184], "tall": ["images/big-hand/tall.png", 120, 240], "tall-mask": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAADwAQAAAADj/J3KAAABmklEQVR4nO2UO26DQBCGf8aWTBHJlOnMEXyDcBRXOYePRm6yR8AdxZqJ2GUfM3ECllygiCmW/fjntTAAbLYOO7bjSpHPteRG+XP3LnTgM5dPfONcv6CU+UC45umY+SrzoUlcxKDMasWY4Sox/e1/sONaRi6Vfp6p10D2zW6973/xL5b1j8DpLi3y17yf0V/E9sX5+hm9Oyn94mYaOIzTxdxyS/J11sL/C5Vg+lGv9Jejz3fg3uuV6qd2K5fY0+Nvx5k9sn04n4U6H/m9DfOeXh9IHAei376Bz5/a8/bh63cc+o/Wk2qXMrEAOrfx4XxjNirekPpWKRPfgHbUiiGlJBkPGcPq+Q+K7cz89Io7xWYmvnVn2dnYLoTOyn9YNv9Dag9yfiHZKG6nZ+v/Jhgh1zn0P/1XB3Ueq+cDE09fSRfYxPLI/duwmcYfQR8TTV1RKDQdk+LO33XMTYpKCQ1iPSeZxLI8sAvlkfS7Yt9EYl8usR/lxP7Q9Kgcxnp+F3XNUDys8H+8mMuV9fMsV0/6/3eu1d3NNttsDfYNvh2Lzj18kCUAAAAASUVORK5CYII=", 120, 240], },GEO={"wide": {"wy": 51, "maxY": 184, "cw": 240, "pose": {"rest": {"w": 67, "h": 56, "ay": 17, "th": 24, "tip": [80, 17]}, "half": {"w": 72, "h": 42, "ay": 17, "th": 24, "tip": [80, 17]}, "point": {"w": 81, "h": 42, "ay": 17, "th": 24, "tip": [80, 17]}, "bend": {"w": 78, "h": 42, "ay": 17, "th": 24, "tip": [80, 17]}, "open": {"w": 70, "h": 44, "ay": 17, "th": 24, "tip": [68, 30]}, "pinch": {"w": 65, "h": 44, "ay": 17, "th": 24, "tip": [68, 30]}}, "wx": 0}, "tall": {"wy": 155, "maxY": 183, "cw": 120, "pose": {"rest": {"w": 41, "h": 34, "ay": 10, "th": 15, "tip": [49, 10]}, "half": {"w": 44, "h": 26, "ay": 10, "th": 15, "tip": [49, 10]}, "point": {"w": 50, "h": 26, "ay": 10, "th": 15, "tip": [49, 10]}, "bend": {"w": 47, "h": 26, "ay": 10, "th": 15, "tip": [49, 10]}, "open": {"w": 43, "h": 27, "ay": 10, "th": 15, "tip": [44, 18]}, "pinch": {"w": 40, "h": 27, "ay": 10, "th": 15, "tip": [44, 18]}}, "wx": -2}},MAX=6;
+const U=3,rnd=(a,b)=>a+Math.random()*(b-a),$=s=>document.querySelector(s),still=matchMedia("(prefers-reduced-motion:reduce)"),wide=matchMedia("(min-width:800px)");
+const SKIN="#FBE1D8",SKIN_L="#FFEFE9",SKIN_S="#F4C9BD",SKIN_O="#8B5560";
+const KINDS={
+ ecoli:["E. coli","꼬리(편모)를 돌려 쭉 헤엄치다가, 빙글 돌며 방향을 바꿔요."],
+ bsub:["B. subtilis","먹을 것이 없으면 단단한 포자가 되어 버텨요."],
+ cglu:["C. glutamicum","둘로 나뉠 때 딱! 꺾여 V자가 돼요. 감칠맛 성분도 만들어요."],
+ smar:["S. marcescens","프로디지오신이라는 빨간 색소를 만들어요."],
+ pen:["P. chrysogenum","페니실린을 만들어요. 페니실린에 약한 세균은 슬금슬금 피해요."],
+ yeast:["S. cerevisiae","당을 먹고 이산화탄소 방울을 만들어요. 빵이 부푸는 이유예요."],
+ anig:["A. niger","검은 포자를 바람에 날려 멀리 퍼져요."],
+ kpha:["K. phaffii","메탄올을 먹고, 만든 단백질을 밖으로 내보내요."],
+ my1:["말랑이","반가워서 폴짝 뛰어요!"],my2:["보라콩","반가워서 폴짝 뛰어요!"],my3:["하늘이","반가워서 폴짝 뛰어요!"]};
+const SETS={all:Object.keys(KINDS),some:["yeast","ecoli","my1"],none:[]};
+/* 처음 놓이는 자리(도트). 좁은 화면은 가운데 120칸 기준이고, 남는 폭만큼 X0를 더한다 */
+const VIEW={wide:{H:184,slots:[[112,84],[150,70],[178,100],[128,116],[168,48],[212,70]]},
+ tall:{H:240,slots:[[70,84],[96,102],[72,122],[72,56],[94,50],[110,82]]}};
+let V,G,X0=0,ok,LIM={},actors=[],parts=[],puddles=[],set="all",last=0,raf=0;
+const chosen={};/* 손에 올린 친구. 게임에서는 이 기기(브라우저)에 저장할 값 */
+const picks=()=>chosen[set]||(chosen[set]=SETS[set].slice(0,MAX));
+const L={dx:0,dy:0,mode:"rest",t:0,pose:""};/* 왼손: rest 쉬기, go 다가가기, pet 쓰다듬기, hold 집기, home 돌아가기 */
+const floor=$("#floor").getContext("2d"),air=$("#air").getContext("2d"),arm=$("#arm").getContext("2d"),fist=$("#fist");
+const spore=(()=>{const c=document.createElement("canvas");c.width=17;c.height=12;const g=c.getContext("2d");
+ for(let y=0;y<12;y++)for(let x=0;x<17;x++){const d=((x-8)/8.4)**2+((y-5.5)/5.9)**2;if(d<=1){g.fillStyle=d>.72?"#33216A":d>.5?"#B7A3EC":x<8&&y<5?"#FFFEF7":"#E9E0FF";g.fillRect(x,y,1,1)}}return c.toDataURL()})();
+
+/* ---- 미생물이 설 수 있는 자리: 큰 손 위이면서, 왼손이 화면 밖으로 나가지 않고 닿을 수 있는 곳 ---- */
+async function readMask(name){const i=new Image;i.src=IMG[name][0];await i.decode();const c=document.createElement("canvas");c.width=i.width;c.height=i.height;const g=c.getContext("2d");g.drawImage(i,0,0);
+ const d=g.getImageData(0,0,i.width,i.height).data;return(x,y)=>{x=Math.round(x)-X0;y=Math.round(y);return x>=0&&y>=0&&x<i.width&&y<i.height&&d[(y*i.width+x)*4]>128}}
+const on=(x,y,h=20)=>x>=LIM.x0&&x<=LIM.x1&&y>=LIM.y0+h/2&&y<=LIM.y1+h/2&&ok(x,y)&&ok(x-4,y)&&ok(x+4,y)&&ok(x,y-4)&&ok(x,y+4);
+function onHand(x,y,h){for(let r=0;r<V.W;r++)for(let k=0;k<(r?24:1);k++){const a=k/24*Math.PI*2,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(on(X,Y,h))return[X,Y]}return[V.W/2,V.H/2]}
+
+/* ---- 작은 그림(1칸 = 1도트) ---- */
+const px=(g,x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+const art=(rows,pal)=>(g,x,y)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>pal[c]&&px(g,Math.round(x)+i-(r.length>>1),Math.round(y)+j-(rows.length>>1),pal[c])));
+const SPARK=(g,x,y,p)=>{const r=2+Math.round(p*3);[[-r,-r],[0,-r-1],[r,-r]].forEach(([i,j])=>px(g,x+i,y+j,"#22314D"))};
+const HEART=art([" oo oo ","orrorro","orlrrro"," orrro ","  oro  ","   o   "],{o:"#6B2A42",r:"#E8637C",l:"#FFD9E0"});
+const CRYSTAL=art(["  o  "," owo ","owwbo"," obo ","  o  "],{o:"#5E7BB8",w:"#FFFEF7",b:"#CFE6FA"});
+const DROP=art(["  o  "," obo ","obwbo","obbbo"," ooo "],{o:"#26567E",b:"#9FD8F2",w:"#FFFEF7"});
+const PROTEIN=art([" ooo  ","ogglo ","ogooo "," oggoo","oogggo"," oooo "],{o:"#1F5A45",g:"#6FD0A0",l:"#D3F3DC"});
+const STAR=art(["  s  ","  s  ","ss ss","  s  ","  s  "],{s:"#D9A520"});
+const bubble=(g,x,y,r)=>{const n=r<2?8:Math.ceil(r*7);for(let k=0;k<n;k++){const a=k/n*6.283;px(g,x+Math.cos(a)*r,y+Math.sin(a)*r,"#5D9CC0")}if(r>1.6){px(g,x-r*.4,y-r*.4,"#FFFFFF")}};
+const add=p=>parts.length<260&&parts.push({t:0,vx:0,vy:0,g:0,life:1,...p});
+
+/* ---- 미생물마다의 모션. t=지난 시간(초), at(시각, 할 일)=한 번만 ---- */
+const jig=(t,n)=>Math.round(Math.sin(t*40))*n;
+const M={
+ ecoli:{dur:2,run(a,t,at,dt){at(0,()=>{a.dir=rnd(0,1)<.5?-1:1;a.vy=rnd(-8,8)});at(.6,()=>{a.dir*=-1;a.vy=rnd(-14,14)});
+  if(t<.6||t>1.15){const v=46*a.dir*dt,w=a.vy*dt;if(on(a.x+v,a.y+w,a.h)){a.x+=v;a.y+=w}else{a.dir*=-1;a.vy*=-1}a.flip=a.dir<0;a.oy=jig(t/2,1);
+   if(Math.random()<.35)add({x:a.x-a.dir*18,y:a.y+rnd(-5,5),vx:-a.dir*12,life:.35,draw:(g,x,y)=>px(g,x,y,"#C98AA0",3,1)})}
+  else{a.oy=-3;a.rot=(Math.floor((t-.6)/.09)%4)*90}}},
+ bsub:{dur:2.8,run(a,t,at){if(t<.4){a.sx=1-t;a.sy=1-t*.6}else if(t<2.2){a.img=spore;a.ox=t>1.7?jig(t,1):0}else{a.sx=a.sy=t<2.4?1.15:1}
+  at(.45,()=>{for(let k=0;k<8;k++)add({x:a.x,y:a.y+4,vx:Math.cos(k*.785)*26,vy:Math.sin(k*.785)*20,life:.35,draw:(g,x,y)=>px(g,x,y,"#8F76D2",2,2)})});
+  at(.9,()=>[-13,13].forEach(d=>add({x:a.x+d,y:a.y-4,life:.7,draw:STAR})))}},
+ cglu:{dur:1.7,run(a,t,at){if(t<.6){a.sx=1-t*.6;a.ox=t>.35?jig(t,1):0}else a.sx=t<.8?1.2:t<.95?.95:1;
+  at(.6,()=>{for(let k=0;k<7;k++){const b=-2.9+k*.44;add({x:a.x+Math.cos(b)*15,y:a.y-4+Math.sin(b)*15,vx:Math.cos(b)*34,vy:Math.sin(b)*34,life:.25,draw:(g,x,y)=>px(g,x,y,"#26356F",2,2)})}
+   for(let k=0;k<5;k++)add({x:a.x,y:a.y-8,vx:rnd(-26,26),vy:rnd(-42,-24),g:90,life:rnd(.8,1.1),draw:CRYSTAL})})}},
+ smar:{dur:1.6,run(a,t,at){a.ox=t<1?jig(t/2,1):0;a.sy=t<1?.93:1;a.sx=t<1?1.07:1;
+  at(.1,()=>puddles.push({x:a.x,y:a.y+5,t:0,seed:rnd(0,9)}));at(.3,()=>{for(let k=0;k<7;k++)add({x:a.x,y:a.y-2,vx:rnd(-30,30),vy:rnd(-34,-12),g:90,life:.7,draw:(g,x,y)=>px(g,x,y,"#D8485C",2,2)})})}},
+ pen:{dur:1.8,run(a,t,at){a.sy=t<.3?.9:t<.6?1.08:1;at(.3,()=>{add({x:a.x,y:a.y,life:1.1,draw:(g,x,y,p)=>{const r=8+p*34,n=Math.round(r*1.6);for(let k=0;k<n;k++){const b=k/n*6.283;px(g,x+Math.cos(b)*r,y+Math.sin(b)*r*.8,k%3?"#5FB9A2":"#2E7C6B",k%3?1:2,k%3?1:2)}}});
+   actors.forEach(b=>{if((b.id==="bsub"||b.id==="cglu")&&!b.drag){const d=Math.hypot(b.x-a.x,b.y-a.y)||1;if(d<58){b.sad=1.8;b.flee=[(b.x-a.x)/d*20,(b.y-a.y)/d*20,.7]}}})})}},
+ yeast:{dur:2,run(a,t){a.sx=a.sy=1+Math.round(Math.sin(Math.min(1,t/1.6)*3.14)*3)*.04;
+  if(t<1.6&&Math.random()<.24){const r=rnd(.8,4);add({x:a.x+rnd(-8,8),y:a.y-7,vy:-rnd(16,30),life:rnd(.8,1.5),draw:(g,x,y,p)=>p>.88?[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>px(g,x+i*(r+1),y+j*(r+1),"#5D9CC0")):bubble(g,x+Math.sin(p*9)*2,y,r*Math.min(1,.4+p*2))})}}},
+ anig:{dur:1.8,run(a,t){a.ox=t<.9?jig(t,1):0;if(t<.9)for(let k=0;k<2;k++){const b=rnd(-3.3,.2);add({x:a.x+Math.cos(b)*10,y:a.y-10+Math.sin(b)*8,vx:Math.cos(b)*16+14,vy:Math.sin(b)*22-4,g:16,life:rnd(.9,1.8),draw:(g,x,y,p)=>px(g,x+Math.sin(p*7)*2,y,"#3A302E",p<.6?2:1,p<.6?2:1)})}}},
+ kpha:{dur:2.1,run(a,t,at){at(0,()=>add({x:a.x,y:a.y-30,vy:58,life:.42,draw:DROP}));if(t>.42&&t<1){a.sy=Math.floor(t*10)%2?.9:1.06;a.sx=2-a.sy}else if(t>1&&t<1.25)a.sx=a.sy=1.14;
+  at(1.2,()=>[-1,0,1].forEach(d=>add({x:a.x+d*8,y:a.y-6,vx:d*22+4,vy:-34,g:70,life:1.1,draw:PROTEIN})))}},
+ mine:{dur:1.3,run(a,t,at){const h=t%.6/.6;if(t<1.2){a.oy=-Math.sin(h*3.14)*11;a.sy=h<.12?.88:1.03;a.sx=2-a.sy}
+  at(.15,()=>add({x:a.x-11,y:a.y-16,vy:-14,life:.9,draw:HEART}));at(.75,()=>add({x:a.x+11,y:a.y-16,vy:-14,life:.9,draw:HEART}))}}};
+const kind=a=>M[a.id]||M.mine;
+
+/* ---- 왼손: 팔은 화면 왼쪽 아래에서 비스듬히 들어온다. 자세가 바뀌어도 손목과 팔은 같고 손가락만 바뀐다. 누르면 검지로 머리를 쓰다듬고, 끌면 위에서 집어 올린다 ---- */
+/* 손끝이 닿는 자리: 쓰다듬을 때는 머리 위, 집을 때는 머리 꼭대기 가운데 */
+const touch=(a,n)=>n==="pinch"?[a.x,a.y-a.h/2+2-(a.drag?3:0)]:[a.x-2,a.y-a.h/2+1];
+const aim=(a,n)=>{const p=G.pose[n],[x,y]=touch(a,n);return[x-p.tip[0]-(G.wx+X0),y-p.tip[1]+p.ay-G.wy]};
+/* 손 모양(실제 손 사진을 도트로 줄인 것): rest 쉬기, half 검지 반쯤 펴기, point 검지 펴기, bend 검지 굽히기, open 엄지와 검지 벌리기, pinch 집기 */
+function pose(n){if(L.pose===n)return;L.pose=n;fist.src=IMG[V.name+"-"+n][0];fist.style.width=G.pose[n].w*U+"px"}
+function begin(a){a.hit=.3;a.act=null;a.m={t:0,done:new Set};a.el.classList.add("busy");add({x:a.x,y:a.y-a.h/2-3,life:.22,draw:SPARK});wake()}
+function grab(a){if(still.matches)return;if(L.then){L.then();L.then=null}L.who=a;L.mode="hold";L.t=0;pose("open");wake()}
+function letGo(){if(L.mode==="hold"){L.mode="drop";L.t=0;pose("open");wake()}}
+function moveHand(dt){if(L.mode==="rest")return 0;L.t+=dt;
+ if(L.mode==="go"){pose(L.t<.07?"half":"point");const to=aim(L.who,"point"),p=Math.min(1,L.t/L.dur),e=1-(1-p)*(1-p);L.dx=L.from[0]+(to[0]-L.from[0])*e;L.dy=L.from[1]+(to[1]-L.from[1])*e;
+  if(p>=1){L.mode="pet";L.t=0;L.at=[to[0],to[1]];if(L.then){L.then();L.then=null}}}
+ else if(L.mode==="pet"){/* 팔은 멈추고 검지만 굽혀 머리를 두 번 쓰다듬는다 */pose(L.t<.48&&Math.floor(L.t/.12)%2===0?"bend":"point");L.dx=L.at[0];L.dy=L.at[1];if(L.t>.62){L.mode="home";L.t=0;L.from=[L.dx,L.dy]}}
+ else if(L.mode==="hold"){const to=aim(L.who,"pinch"),k=Math.min(1,dt*22);L.dx+=(to[0]-L.dx)*k;L.dy+=(to[1]-L.dy)*k;if(L.t>.08&&Math.hypot(to[0]-L.dx,to[1]-L.dy)<4)pose("pinch")}
+ else if(L.mode==="drop"){/* 손가락을 벌려 놓아준 뒤 돌아간다 */if(L.t>.16){L.mode="home";L.t=0;L.from=[L.dx,L.dy]}}
+ else{if(L.pose==="point"||L.pose==="bend")pose("half");else if(L.t>.08)pose("rest");const p=Math.min(1,L.t/.38),e=p*p*(3-2*p);L.dx=L.from[0]*(1-e);L.dy=L.from[1]*(1-e);if(p>=1){L.mode="rest";L.dx=L.dy=0;pose("rest")}}
+ return 1}
+/* 손은 화면 밖으로 나가지 않는다(안전장치. 좁은 화면에서 쉴 때만 손목이 몇 칸 걸친다). 팔만 왼쪽 끝으로 이어진다 */
+function handAt(){const P=G.pose[L.pose],bob=L.mode==="rest"&&!still.matches?Math.floor(performance.now()/800)%2:0;
+ return[Math.max(Math.min(0,G.wx+X0),Math.min(V.W-P.w,G.wx+X0+Math.round(L.dx))),Math.max(P.ay,Math.min(V.H-P.h+P.ay,G.wy+Math.round(L.dy)+bob)),P]}
+/* 팔: 어떤 자세에서도 같은 굵기, 같은 기울기(두 칸에 한 칸씩 내려감)로 그려서 계단이 고르다 */
+function paintHand(){const[wx,wy,P]=handAt(),g=arm;fist.style.transform=`translate(${wx*U}px,${(wy-P.ay)*U}px)`;g.clearRect(0,0,V.W,V.H);
+ for(let x=wx-1;x>=0;x--){const y0=wy+((wx-x)>>1),y1=y0+P.th-1;
+  px(g,x,y0,SKIN,1,P.th);px(g,x,y0+1,SKIN_L);px(g,x,y1-1,SKIN_S);if((x+y1)%2===0)px(g,x,y1-2,SKIN_S);px(g,x,y0,SKIN_O);px(g,x,y1,SKIN_O)}}
+
+/* ---- 가만히 있을 때의 작은 움직임: 폴짝, 꼼지락, 돌아보기 ---- */
+function idle(a,dt){if(still.matches)return;if(a.m||a.drag||a.back||a.flee){a.act=null;return}
+ if(!a.act){if((a.nap-=dt)>0)return;a.nap=rnd(2.5,6);a.act={k:Math.random()*3|0,t:0};if(a.act.k===2)a.flip=!a.flip}
+ const c=a.act,t=c.t+=dt;
+ if(c.k===0){const p=t/.4;if(p>=1)a.act=null;else{a.oy=-Math.round(Math.sin(p*3.14)*3);a.sy=p<.15||p>.9?.92:1.04;a.sx=2-a.sy}}
+ else if(c.k===1){if(t>.6)a.act=null;else a.ox=Math.floor(t/.15)%2?1:-1}
+ else if(t>.16)a.act=null;else a.sx=.85}
+
+/* ---- 만들고 그리기 ---- */
+function say(id){const s=$("#say");s.replaceChildren();if(id){const b=document.createElement("b");b.textContent=KINDS[id][0];s.append(b,KINDS[id][1])}else s.append(actors.length?"친구를 톡 누르거나 손 위에서 끌어 보세요. 왼손이 쓰다듬으면 저마다 다르게 움직여요.":SETS[set].length?"손이 비었어요. 아래 버튼으로 올릴 친구를 골라 보세요.":"아직 손에 아무도 없어요. 미생물을 끝까지 키우거나 직접 만들면 여기로 놀러 와요.")}
+/* held=이미 왼손이 집고 있을 때. 아니면 왼손이 먼저 다가가서 쓰다듬은 뒤에 모션이 시작된다 */
+function play(a,held){say(a.id);if(still.matches){add({x:a.x,y:a.y-a.h/2-5,life:1,draw:HEART});wake();return}
+ if(held){begin(a);letGo();return}
+ if(L.then){L.then();L.then=null}
+ pose("half");const to=aim(a,"point");L.who=a;L.then=()=>begin(a);L.mode="go";L.t=0;L.from=[L.dx,L.dy];L.dur=Math.max(.16,Math.min(.34,Math.hypot(to[0]-L.dx,to[1]-L.dy)/380));wake()}
+function make(id,slot){const[src,w,h]=IMG[id+"-a"],u=id.startsWith("my")?2:3;const el=document.createElement("button");el.className="mic";el.setAttribute("aria-label",KINDS[id][0]+" 만지기");
+ el.innerHTML='<i></i><span><img alt="" draggable="false"></span>';const H=h*u/3,[x,y]=onHand(slot[0]+X0,slot[1],H);const a={id,el,x,y,w:w*u/3,h:H,u,box:el.children[1],pic:el.querySelector("img"),src,nap:rnd(.5,4)};
+ el.style.width=Math.max(48,w*u)+"px";el.style.height=Math.max(48,h*u)+"px";el.firstChild.style.width=Math.round(w*u*.55/3)*3+"px";
+ let start=null;
+ el.onpointerdown=e=>{if(e.button)return;el.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,a.x,a.y]};
+ el.onpointermove=e=>{if(!start)return;const z=$("#scene").getBoundingClientRect().width/V.W,dx=(e.clientX-start[0])/z,dy=(e.clientY-start[1])/z;
+  if(!a.drag&&Math.hypot(dx,dy)<2)return;if(!a.drag){a.drag=true;a.m=null;a.lean=0;el.classList.remove("busy");el.classList.add("drag");say(id);grab(a);wake()}
+  /* 왼손이 화면 안에서 집을 수 있는 곳까지만 끌린다 */
+  const p=G.pose.pinch;a.lean=(start[2]+dx-a.x);a.x=Math.max(p.tip[0],Math.min(V.W-9,start[2]+dx));a.y=Math.max(p.tip[1]+a.h/2+1,Math.min(G.maxY-6,V.H-(p.h-p.tip[1])+a.h/2+1,start[3]+dy))};
+ const end=e=>{if(!start)return;start=null;if(a.drag){a.drag=false;el.classList.remove("drag");const[X,Y]=onHand(a.x,a.y,a.h);a.back=[X,Y];if(e.type==="pointerup")play(a,L.mode==="hold"&&Math.hypot(X-a.x,Y-a.y)<1);letGo()}else if(e.type==="pointerup")play(a);wake()};
+ el.onpointerup=end;el.onpointercancel=end;
+ el.onclick=e=>{if(e.detail===0)play(a)};
+ el.onkeydown=e=>{const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(d){e.preventDefault();if(on(a.x+d[0],a.y+d[1],a.h)){a.x+=d[0];a.y+=d[1]}say(id);wake()}};
+ $("#scene").append(el);return a}
+function paint(a){const s=n=>Math.round(n)*U,W=Math.max(48,a.w*3),H=Math.max(48,a.h*3),lift=a.drag?-3:0;
+ a.el.style.transform=`translate(${s(a.x)-Math.round(W/2)}px,${s(a.y+a.h/2)-H}px)`;a.el.style.zIndex=10+Math.round(a.y);
+ const rot=a.rot||0;a.box.style.transformOrigin=rot?"50% 50%":"50% 100%";
+ a.box.style.transform=`translate(${s(a.ox||0)}px,${s((a.oy||0)+lift)}px) rotate(${rot}deg) scale(${(a.flip?-1:1)*(a.sx||1)},${a.sy||1})`;
+ const src=a.img||(a.sad>0||a.drag?IMG[a.id+"-b"][0]:a.src);if(a.pic.src!==src){a.pic.src=src;a.pic.style.width=a.img?"51px":a.w*3+"px"}}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;let live=parts.length||puddles.length;if(moveHand(dt))live=1;
+ for(const a of actors){a.ox=a.oy=a.rot=0;a.sx=a.sy=1;a.img=null;idle(a,dt);
+  if(a.back){live=1;const[X,Y]=a.back,d=Math.hypot(X-a.x,Y-a.y),k=Math.min(1,180*dt/(d||1));a.x+=(X-a.x)*k;a.y+=(Y-a.y)*k;if(d<1)a.back=null}
+  if(a.flee){live=1;const f=a.flee,vx=f[0]*dt/.7,vy=f[1]*dt/.7;if(on(a.x+vx,a.y+vy,a.h)){a.x+=vx;a.y+=vy}if((f[2]-=dt)<=0)a.flee=null}
+  if(a.sad>0){live=1;a.sad-=dt}
+  if(a.drag){live=1;a.sx=.94;a.sy=1.08;a.ox=Math.max(-2,Math.min(2,-(a.lean||0)));a.oy=Math.floor(now/170)%2;a.lean=0}
+  if(a.m&&!a.back){live=1;const m=a.m,k=kind(a);m.t+=dt;k.run(a,m.t,(T,f)=>{if(m.t>=T&&!m.done.has(T)){m.done.add(T);f()}},dt);if(m.t>=k.dur){a.m=null;a.ox=a.oy=a.rot=0;a.sx=a.sy=1;a.img=null;a.el.classList.remove("busy")}}
+  /* 쓰다듬는 동안 살짝 눌린다 */
+  if(a.hit>0){a.hit-=dt;a.sy*=.92;a.sx*=1.06}
+  paint(a)}
+ paintHand();air.clearRect(0,0,V.W,V.H);floor.clearRect(0,0,V.W,V.H);
+ parts=parts.filter(p=>(p.t+=dt)<p.life);for(const p of parts){if(!still.matches){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}p.draw(air,p.x,p.y,p.t/p.life)}
+ puddles=puddles.filter(p=>(p.t+=dt)<4);for(const p of puddles){const r=Math.min(1,p.t/.8)*22,out=Math.max(0,(p.t-2.4)/1.6);
+  for(let y=-r|0;y<=r;y++)for(let x=-r-4|0;x<=r+4;x++){const b=Math.atan2(y,x),q=Math.hypot(x*.85,y*1.25)/(r*(1+.16*Math.sin(b*5+p.seed)+.08*Math.sin(b*9)));if(q>1)continue;const X=Math.round(p.x)+x,Y=Math.round(p.y)+y;if(!ok(X,Y))continue;
+   const n=((X*7+Y*13)%16)/16;if(n<out||(q>.82&&(X+Y)%2))continue;px(floor,X,Y,q>.6?"#F3A3AB":"#E9808C")}}
+ raf=live||(!still.matches&&!$("#hand").hidden)?requestAnimationFrame(frame):0}
+function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+let filled=0;
+async function fill(){const name=wide.matches?"wide":"tall",h=$("#hand"),sc=$("#scene");V=VIEW[name];V.name=name;G=GEO[name];
+ /* 좁은 화면: 손 화면을 창 폭 끝까지 넓히고, 가운데 120칸에 두 손을 놓는다 */
+ h.style.width=h.style.marginLeft="";
+ if(name==="tall"){const cw=document.documentElement.clientWidth;h.style.width=cw+"px";h.style.marginLeft=-$("#frame").getBoundingClientRect().left+"px";V.W=Math.ceil(cw/U);sc.style.marginLeft=Math.floor((cw-V.W*U)/2)+"px"}else{V.W=G.cw;sc.style.marginLeft=""}
+ filled=document.documentElement.clientWidth;X0=Math.round((V.W-G.cw)/2);sc.style.width=V.W*U+"px";
+ const pt=G.pose.point,pn=G.pose.pinch;LIM={x0:Math.max(pt.tip[0]+2,pn.tip[0]),x1:V.W-Math.max(pn.w-pn.tip[0],pt.w-pt.tip[0]-2)-1,y0:Math.max(pt.tip[1]-1,pn.tip[1]+1),y1:V.H-(pt.h-pt.tip[1])-1};
+ ok=await readMask(name+"-mask");for(const c of["#floor","#air","#arm"]){$(c).width=V.W;$(c).height=V.H}
+ const big=$("#big");big.src=IMG[name][0];big.style.left=X0*U+"px";big.style.width=G.cw*U+"px";Object.assign(L,{dx:0,dy:0,mode:"rest",then:null,who:null,pose:""});pose("rest");
+ document.querySelectorAll(".mic").forEach(e=>e.remove());parts=[];puddles=[];actors=picks().map((id,i)=>make(id,V.slots[i]));$("#choose").hidden=!SETS[set].length;say();paintHand();wake()}
+/* 고르기: 여섯 마리가 차면 나머지는 흐리게, 누르면 이유를 알려 준다 */
+function tiles(msg,at){const c=picks(),full=c.length>=MAX;$("#count").textContent=`${c.length} / ${MAX}`;$("#tip").textContent=msg||`손에는 ${MAX}마리까지 올릴 수 있어요. 올릴 친구를 눌러 골라요.`;
+ $("#tiles").replaceChildren(...SETS[set].map((id,i)=>{const y=c.includes(id),[s,w]=IMG[id+"-a"],u=id.startsWith("my")?2:3,b=document.createElement("button");b.className="btn tile "+(y?"n-sel":"n-btn")+(full&&!y?" off":"");
+  b.setAttribute("aria-pressed",y);if(full&&!y)b.setAttribute("aria-disabled","true");b.innerHTML=`<img alt="" src="${s}" style="width:${w*u}px"><span></span>`;b.lastChild.textContent=(y?"✓ ":"")+KINDS[id][0];
+  b.onclick=()=>{if(y)c.splice(c.indexOf(id),1);else if(full)return tiles(`${MAX}마리가 다 찼어요. 올린 친구를 먼저 한 마리 내려 주세요.`,i);else c.push(id);tiles("",i)};return b}));
+ if(at!==undefined)$("#tiles").children[at].focus()}
+function dex(){$("#cards").innerHTML=Object.keys(KINDS).slice(0,8).map(id=>{const y=SETS[set].includes(id),[s,w]=IMG[id+(y?"-a":"-sil")];return`<div class="card n-panel${y?"":" none"}"><span>${y?KINDS[id][0]:"? ? ?"}</span><img alt="" src="${s}" style="width:${w*3}px;max-height:75px;object-fit:contain"></div>`}).join("");
+ $("#recs").innerHTML=set==="none"?'<p class="n-msg">아직 기록이 없어요.</p>':'<div class="n-panel rec"><span>S. cerevisiae</span><span>420점 A</span></div><div class="n-panel rec"><span>E. coli</span><span>470점 S</span></div>';
+ document.querySelectorAll("[data-set]").forEach(b=>{const o=b.dataset.set===set;b.classList.toggle("n-sel",o);b.classList.toggle("n-btn",!o);b.setAttribute("aria-pressed",o)})}
+const view=n=>{for(const k of["dex","hand","pick"])$("#"+k).hidden=k!==n;scrollTo(0,0);if(n==="hand")fill();if(n==="pick")tiles()};
+$("#meet").onclick=()=>view("hand");$("#back").onclick=()=>view("dex");$("#choose").onclick=()=>view("pick");$("#done").onclick=()=>{view("hand");$("#choose").focus()};
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{set=b.dataset.set;dex();if($("#dex").hidden)view("hand")});
+wide.onchange=()=>$("#hand").hidden||fill();
+/* 창 폭이 바뀌면 두 손의 자리를 다시 잡는다 */
+addEventListener("resize",()=>{if(!$("#hand").hidden&&document.documentElement.clientWidth!==filled)fill()});
+dex();
+</script>
+</body>
+</html>

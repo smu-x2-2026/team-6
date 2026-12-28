@@ -94,6 +94,46 @@ button.btn:not(:disabled):active,a.btn:active{transform:translateY(3px)}
 .scale .on{border-color:var(--ink);background:var(--agar);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .wiki{justify-content:flex-start;padding:0 6px;gap:12px;text-align:left}
 .wiki small{display:block;font:16px/21px var(--dot);color:#E3EEFB;white-space:normal}
+.learn{padding:0 3px}
+.learn .ask{margin-bottom:3px}
+.learn ol{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:6px;line-height:21px;padding:3px 0;border-top:3px solid var(--grid)}
+.learn li b{flex:none;width:21px;height:21px;background:var(--ink);color:#fff;font:400 15px/21px var(--jua);text-align:center}
+.use{display:flex;gap:6px;line-height:21px;margin-bottom:-3px}
+.use b{flex:none;font:400 15px/21px var(--jua);background:#2F456E;color:#fff;padding:0 6px;align-self:flex-start;white-space:nowrap}
+.won{display:flex;align-items:center;gap:9px;padding:0 6px;font:400 19px/24px var(--jua)}
+.won small{display:block;font:16px/21px var(--dot)}
+
+/* 도전 과제와 스티커 */
+.ch{padding:0 3px}
+.cht{font:400 21px/27px var(--jua);margin-bottom:6px}
+.chr{display:flex;align-items:center;gap:9px;border-top:3px solid var(--grid);padding-top:3px}
+.chr p{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:21px}
+.chr b{font:400 19px/24px var(--jua)}
+.chr .gr{padding:0 6px}
+.sta{position:relative;display:block;flex:none;width:108px;height:132px}
+.stk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,108px);gap:6px}
+.stk li{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:21px}
+.stk b{font:400 15px/21px var(--jua);white-space:nowrap}
+.stk .none{color:#5C696E}
+.stk .none .sta{filter:grayscale(1);opacity:.3}
+.bn{font:16px/24px var(--dot);margin-left:3px}
+
+/* 틀린 문제 노트: 큰 글씨는 무엇을 틀렸는지, 색 글씨는 고른 것과 맞는 것, 작은 글씨는 언제 한 판인지 */
+.ws{display:flex;flex-direction:column;gap:6px}
+.wrule{line-height:21px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wc{padding:0 3px}
+.wh{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;font:400 19px/27px var(--jua)}
+.wd{flex:none;background:var(--ink);color:#fff;font:400 16px/24px var(--jua);padding:0 6px}
+.wr{display:grid;grid-template-columns:auto 1fr;gap:0 9px;margin:6px 0 3px;padding-top:3px;border-top:3px solid var(--grid)}
+.wr dt{font:400 15px/27px var(--jua);white-space:nowrap}
+.wr dd{font:400 18px/27px var(--jua)}
+.wn{display:inline-block;white-space:nowrap;margin-right:6px}
+.wr .bad{color:var(--redt)}
+.wr .good{color:#1F6B4A}
+.wy{line-height:21px}
+.wm{font:14px/21px var(--dot);color:#4A5A66;text-align:right}
 
 /* 도감 */
 .bar2{display:flex;align-items:center;gap:9px;min-height:51px}

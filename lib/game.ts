@@ -98,8 +98,8 @@ export const gradeOf = (g: Game): Grade =>
 const tip = (text: string): Line => [{ text: `💡 ${text}`, small: true }];
 const say = (hard: boolean, base: string, why: string): Line[] => (hard ? [[{ text: base }]] : [[{ text: base }], tip(why)]);
 const foodWhy = (name: string) => (data.foodWhy as Record<string, string>)[name] ?? "내가 정한 밥이에요.";
-const drugWhy = (name: string) => DRUGS.find((d) => d.name === name)?.why ?? "내가 정한 약이에요.";
-const staleWhy = (name: string | null) =>
+export const drugWhy = (name: string) => DRUGS.find((d) => d.name === name)?.why ?? "내가 정한 약이에요.";
+export const staleWhy = (name: string | null) =>
   (data.staleWhy as Record<string, string>)[name ?? ""] ?? (name && name in data.foodWhy ? data.staleWhy._default : data.staleWhy._custom);
 
 const calm = (g: Game): Game => ({ ...g, eat: false, ouch: false });

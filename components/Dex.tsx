@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { customMicrobes, MICROBES, microbe } from "@/lib/game";
+import { mistakes } from "@/lib/learn";
 import { MINI } from "@/lib/minigame";
 import { clearRecords, loadMiniBest, loadRecords } from "@/lib/storage";
 import { fit } from "./fit";
@@ -9,7 +10,7 @@ import { Icon, Sprite } from "./Sprite";
 
 const GRADE_CLASS: Record<string, string> = { S: "s", A: "a", D: "d", B: "d" };
 
-export default function Dex({ onHome, onMini }: { onHome: () => void; onMini: (id: string) => void }) {
+export default function Dex({ onHome, onMini, onWrong }: { onHome: () => void; onMini: (id: string) => void; onWrong: () => void }) {
   const [records, setRecords] = useState(loadRecords);
   const [best] = useState(loadMiniBest);
   const [sure, setSure] = useState(false);
@@ -82,6 +83,7 @@ export default function Dex({ onHome, onMini }: { onHome: () => void; onMini: (i
         )}
       </div>
       <div className="pane">
+        <button className="btn n-btn" onClick={onWrong}><Icon name="note" /> 틀린 문제 노트 <small className="bn">{mistakes(records).length}개</small></button>
         <div className="bar2">
           <h2 className="ask mb-0">기록 <small>최근 50판</small></h2>
           {records.length > 0 && <button className="btn n-btn sm warnt" onClick={clear}>{sure ? "한 번 더 누르면 지워져요" : "기록 지우기"}</button>}

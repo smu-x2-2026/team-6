@@ -1,0 +1,154 @@
+{
+  "_note": "결과 화면의 '쓰이는 곳', 도전 과제와 스티커 설정이다. 쓰이는 곳은 source의 글에서 확인한 내용만 적는다. 점수와 등급 규칙은 여기에 없다(data/game.json).",
+  "uses": {
+    "ecoli": {
+      "text": "사람 인슐린을 만드는 데 쓰여요.",
+      "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4203937/"
+    },
+    "bsub": {
+      "text": "콩을 발효시켜 청국장과 낫토를 만들어요.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8285709/"
+    },
+    "cglu": {
+      "text": "조미료와 사료에 넣는 아미노산을 만들어요.",
+      "source": "https://mdpi.com/2076-2607/12/8/1681"
+    },
+    "smar": {
+      "text": "붉은 색소를 약으로 쓰려는 연구가 있어요.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7356639"
+    },
+    "pen": {
+      "text": "항생제 페니실린을 만드는 데 쓰여요.",
+      "source": "https://en.wikipedia.org/wiki/Penicillium_chrysogenum"
+    },
+    "yeast": {
+      "text": "빵, 맥주, 와인을 만드는 데 쓰여요.",
+      "source": "https://en.wikipedia.org/wiki/Saccharomyces_cerevisiae"
+    },
+    "anig": {
+      "text": "구연산을 만드는 데 쓰여요.",
+      "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11956825/"
+    },
+    "kpha": {
+      "text": "약과 효소가 되는 단백질을 만들어요.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11087369"
+    }
+  },
+  "challenges": [
+    {
+      "id": "noHurt",
+      "text": "내 친구를 다치게 하는 약을 쓰지 않고 5일 버티기",
+      "sticker": {
+        "name": "안전한 처방",
+        "art": "vial-pen"
+      }
+    },
+    {
+      "id": "bacteria",
+      "text": "세균 친구(NA 배지)와 5일 버티기",
+      "medium": "NA",
+      "sticker": {
+        "name": "세균 친구",
+        "art": "ecoli-s"
+      }
+    },
+    {
+      "id": "gradeA",
+      "text": "A등급 이상 받기",
+      "sticker": {
+        "name": "A 도장",
+        "art": "stamp-A"
+      }
+    },
+    {
+      "id": "variety",
+      "text": "같은 밥을 이어서 주지 않고 5일 버티기",
+      "sticker": {
+        "name": "골고루 식단",
+        "art": "dough"
+      }
+    },
+    {
+      "id": "clearAll",
+      "text": "침입자를 모두 약으로 없애고 5일 버티기",
+      "sticker": {
+        "name": "청소 대장",
+        "art": "vial-ins"
+      }
+    },
+    {
+      "id": "hard",
+      "text": "하드 모드로 5일 버티기",
+      "sticker": {
+        "name": "하드 연구원",
+        "art": "spreader"
+      }
+    },
+    {
+      "id": "size",
+      "text": "크기 400점 넘기기",
+      "size": 400,
+      "sticker": {
+        "name": "쑥쑥 성장",
+        "art": "anig-s"
+      }
+    },
+    {
+      "id": "fungi",
+      "text": "진균 친구(YPDA 배지)와 5일 버티기",
+      "medium": "YPDA",
+      "sticker": {
+        "name": "진균 친구",
+        "art": "pen-s"
+      }
+    },
+    {
+      "id": "hearts",
+      "text": "하트를 하나도 잃지 않고 5일 버티기",
+      "sticker": {
+        "name": "튼튼한 콜로니",
+        "art": "plate-NA"
+      }
+    },
+    {
+      "id": "allFoods",
+      "text": "밥 4가지를 모두 한 번씩 주고 5일 버티기",
+      "sticker": {
+        "name": "미식가",
+        "art": "yeast-s"
+      }
+    },
+    {
+      "id": "oneShot",
+      "text": "침입자를 모두 첫 약으로 없애기",
+      "sticker": {
+        "name": "명사수",
+        "art": "tube"
+      }
+    },
+    {
+      "id": "flip",
+      "text": "배지를 뒤집어서 배양하고 5일 버티기",
+      "sticker": {
+        "name": "거꾸로 배양",
+        "art": "plate-YPDA"
+      }
+    },
+    {
+      "id": "hardA",
+      "text": "하드 모드에서 A등급 이상 받기",
+      "sticker": {
+        "name": "하드 고수",
+        "art": "cglu-s"
+      }
+    },
+    {
+      "id": "gradeS",
+      "text": "S등급 받기",
+      "sticker": {
+        "name": "S 도장",
+        "art": "stamp-S"
+      }
+    }
+  ]
+}

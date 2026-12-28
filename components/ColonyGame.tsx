@@ -97,7 +97,7 @@ export default function ColonyGame() {
         {screen.at === "home" && <Home onStart={start} onDex={() => go({ at: "dex" })} onMaker={() => go({ at: "maker" })} onChallenge={() => go({ at: "challenge" })} />}
         {screen.at === "maker" && <Maker onHome={home} onPlay={(id) => start(false, id)} />}
         {screen.at === "dex" && <Dex onHome={home} onMini={(id) => go({ at: "mini", id })} onWrong={() => setWrong(true)} />}
-        {screen.at === "challenge" && <Challenge onHome={home} onStart={start} />}
+        {screen.at === "challenge" && <Challenge onHome={home} onStart={start} onMaker={() => go({ at: "maker" })} />}
         {screen.at === "mini" && <MiniGame id={screen.id} hard={hard} onDex={() => go({ at: "dex" })} />}
         {screen.at === "play" && game && (
           <Play

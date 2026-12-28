@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { CHALLENGES, dayKey, stickerCounts, streak, todays } from "@/lib/challenge";
+import { CHALLENGES, collected, dayKey, stickerCounts, streak, todays } from "@/lib/challenge";
 import { customMicrobes, MICROBES } from "@/lib/game";
-import { loadChallenge } from "@/lib/storage";
+import { loadCollected, openChallenge } from "@/lib/storage";
 import { Icon, Sprite, spriteSize } from "./Sprite";
 
 /** 배지가 정해진 과제는 그 배지에서 사는 친구 가운데 하나를 분양받는다. 정해지지 않았으면 아무나 */
@@ -12,14 +12,17 @@ function friendFor(medium?: string): string | undefined {
 }
 
 /** 도전 과제: 오늘의 과제 하나와 지금까지 모은 스티커 */
-export default function Challenge({ onHome, onStart }: { onHome: () => void; onStart: (hard: boolean, id?: string) => void }) {
+export default function Challenge({ onHome, onStart, onMaker }: { onHome: () => void; onStart: (hard: boolean, id?: string) => void; onMaker: () => void }) {
   const [now] = useState(() => new Date());
-  const [progress] = useState(loadChallenge);
+  const [progress] = useState(() => openChallenge(now));
+  const [have] = useState(loadCollected);
   const today = todays(now), done = Boolean(progress.done[dayKey(now)]);
   const counts = stickerCounts(progress);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const hard = today.id.startsWith("hard");
-  const go = () => onStart(hard, friendFor(today.medium));
+  const make = today.collect === "custom"; // 미생물을 만들어야 하는 과제는 만들기 화면으로 보낸다
+  const go = () => (make ? onMaker() : onStart(hard, friendFor(today.medium)));
+  const at = collected(today, have);
   // 그림 키가 비슷한 스티커끼리 한 줄에 오도록 큰 것부터 놓는다. 줄마다 빈 곳이 줄어든다
   const board = [...CHALLENGES].sort((a, b) => spriteSize(b.sticker.art)[1] - spriteSize(a.sticker.art)[1]);
   const art = (name: string, label?: string) => {
@@ -38,15 +41,15 @@ export default function Challenge({ onHome, onStart }: { onHome: () => void; onS
           <p className="cht">{today.text}</p>
           <div className="chr">
             {art(today.sticker.art)}
-            <p>보상<b>{today.sticker.name} 스티커</b><span className={`gr ${done ? "s" : "d"}`}>{done ? "달성!" : "도전 중"}</span></p>
+            <p>보상<b>{today.sticker.name} 스티커</b><span className={`gr ${done ? "s" : "d"}`}>{done ? "달성!" : at ? `도전 중 ${at[0]} / ${at[1]}` : "도전 중"}</span></p>
           </div>
         </section>
         <div className="pane">
-          <p className="nd">한 판을 끝내면 자동으로 확인해요. 스티커는 하루에 1개 받아요. 점수와 등급은 그대로예요.</p>
+          <p className="nd">{at ? "지금까지 모은 것으로 확인해요. 다 모으면 이 화면을 열 때 스티커를 받아요." : "한 판을 끝내면 자동으로 확인해요."} 스티커는 하루에 1개 받아요. 점수와 등급은 그대로예요.</p>
           <div className="push" />
           {done
             ? <p className="msg n-msg empty">오늘의 도전을 마쳤어요. 내일 새 과제가 나와요.</p>
-            : <button className={`btn cta ${hard ? "n-blue" : "n-go"}`} onClick={go}>{hard ? "하드 모드로 도전하기" : "도전하러 가기"}</button>}
+            : <button className={`btn cta ${hard ? "n-blue" : "n-go"}`} onClick={go}>{make ? "미생물 만들러 가기" : hard ? "하드 모드로 도전하기" : "도전하러 가기"}</button>}
         </div>
       </div>
       <div className="bar2">

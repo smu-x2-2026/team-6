@@ -117,8 +117,34 @@ test("도전 과제: 달성 조건", () => {
   assert.equal(C.achieved("없는과제", clean), false);
 });
 
-test("도전 과제: 10개에서 15개 사이이고, 모두 확인 방법과 스티커 그림이 있다", () => {
-  assert.ok(C.CHALLENGES.length >= 10 && C.CHALLENGES.length <= 15);
+test("도전 과제: 모으는 과제는 한 판이 아니라 도감 기록과 만든 미생물 수로 확인한다", () => {
+  const clean = run(good);
+  const s = (ids: string[]) => ids.map((me) => ({ me, grade: "S" }));
+  const all = G.MICROBES.map((m) => m.id);
+  const allS = C.CHALLENGES.find((c) => c.id === "allS")!, maker = C.CHALLENGES.find((c) => c.id === "maker")!;
+  assert.deepEqual(C.collected(allS, { records: s(all.slice(0, 3)), custom: 0 }), [3, 8]);
+  assert.equal(C.achieved("allS", null, { records: s(all.slice(1)), custom: 0 }), false);
+  assert.equal(C.achieved("allS", null, { records: [...s(all.slice(1)), { me: all[0], grade: "A" }], custom: 0 }), false);
+  assert.equal(C.achieved("allS", clean, { records: s(all), custom: 0 }), true);
+  assert.equal(C.achieved("allS", null, { records: s(all), custom: 0 }), true);
+  assert.equal(C.achieved("allS", clean), false);
+  assert.ok(maker.count && maker.text.includes(String(maker.count)));
+  assert.deepEqual(C.collected(maker, { records: [], custom: 2 }), [2, maker.count]);
+  assert.deepEqual(C.collected(maker, { records: [], custom: 99 }), [maker.count, maker.count]);
+  assert.deepEqual([C.achieved("maker", null, { records: [], custom: maker.count - 1 }), C.achieved("maker", null, { records: [], custom: maker.count })], [false, true]);
+  assert.equal(C.collected(C.CHALLENGES.find((c) => c.id === "gradeS")!, { records: s(all), custom: 9 }), null);
+  assert.equal(C.achieved("gradeS", null, { records: s(all), custom: 9 }), false); // 한 판으로 확인하는 과제는 끝난 판이 있어야 한다
+  // 과제 화면을 열 때: 오늘이 모으는 과제이고 다 모았으면 그 자리에서 달성, 하루에 한 번만
+  const day = Array.from({ length: C.CHALLENGES.length }, (_, i) => new Date(2026, 11, 28 + i, 9)).find((d) => C.todays(d).id === "maker")!;
+  const first = C.settle({ done: {} }, null, day, { records: [], custom: maker.count });
+  assert.equal(first.won?.id, "maker");
+  assert.equal(C.settle(first.progress, null, day, { records: [], custom: maker.count }).won, null);
+  assert.equal(C.settle({ done: {} }, null, day, { records: [], custom: 0 }).won, null);
+});
+
+// 처음에는 10~15개로 정했고, 그 뒤 어려운 과제 2개(allS, maker)를 더 넣기로 해서 16개가 됐다
+test("도전 과제: 10개에서 16개 사이이고, 모두 확인 방법과 스티커 그림이 있다", () => {
+  assert.ok(C.CHALLENGES.length >= 10 && C.CHALLENGES.length <= 16);
   assert.equal(new Set(C.CHALLENGES.map((c) => c.id)).size, C.CHALLENGES.length);
   assert.equal(new Set(C.CHALLENGES.map((c) => c.sticker.name)).size, C.CHALLENGES.length);
   for (const c of C.CHALLENGES) {
@@ -132,9 +158,10 @@ test("도전 과제: 하루에 스티커 하나만 받고, 이어서 달성한 �
   const now = new Date(2026, 11, 28, 9), g = run(good);
   const want = C.todays(now);
   const pass = { ...g, size: 500, hard: true }; // 어떤 과제든 달성하는 판
-  const first = C.settle({ done: {} }, pass, now);
+  const have = { records: G.MICROBES.map((m) => ({ me: m.id, grade: "S" })), custom: 99 }; // 모으는 과제도 달성하도록 다 모은 상태
+  const first = C.settle({ done: {} }, pass, now, have);
   assert.equal(first.won?.id, want.id);
-  assert.equal(C.settle(first.progress, pass, now).won, null);
+  assert.equal(C.settle(first.progress, pass, now, have).won, null);
   assert.equal(C.settle({ done: {} }, { ...g, hp: 0 }, now).won, null);
   const p = { done: { "2026-12-26": "hard", "2026-12-27": "hard", "2026-12-28": "gradeS", "2026-12-20": "hard" } };
   assert.equal(C.streak(p, now), 3);

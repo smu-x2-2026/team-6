@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
-import { MICROBES, microbe } from "@/lib/game";
+import { customMicrobes, MICROBES, microbe } from "@/lib/game";
 import { MINI } from "@/lib/minigame";
 import { clearRecords, loadMiniBest, loadRecords } from "@/lib/storage";
+import { fit } from "./fit";
+import { MicrobeSprite } from "./MicrobeSprite";
 import { Icon, Sprite } from "./Sprite";
 
 const GRADE_CLASS: Record<string, string> = { S: "s", A: "a", D: "d", B: "d" };
@@ -61,6 +63,23 @@ export default function Dex({ onHome, onMini }: { onHome: () => void; onMini: (i
             );
           })}
         </div>
+        {customMicrobes().length > 0 && (
+          <>
+            <h2 className="ask mb-0">내가 만든 미생물</h2>
+            <div className="grid2">
+              {customMicrobes().map((m) => {
+                const win = wins(m.id);
+                return (
+                  <div key={m.id} className="dex n-panel">
+                    <span className="dn" style={fit(m.name, 17, 135)}>{m.name}</span>
+                    <i className="da overflow-hidden"><Sprite name={`blots-${m.wash}`} x={69} y={66} /><MicrobeSprite id={m.id} kind="small" x={69} y={66} label={m.name} /></i>
+                    <span className="df">{win.length ? `최고 ${Math.max(...win.map((r) => r.score))}점` : "아직 성공 전"}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
       <div className="pane">
         <div className="bar2">

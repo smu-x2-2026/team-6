@@ -1,4 +1,5 @@
-import { DRUGS, gradeOf, isOver, microbe, RULES, type Game, type Medium } from "@/lib/game";
+import { drugsIn, gradeOf, isOver, microbe, RULES, type Game, type Medium } from "@/lib/game";
+import { fit } from "./fit";
 import Pips from "./Pips";
 import QuitButton from "./QuitButton";
 import Scene from "./Scene";
@@ -81,9 +82,11 @@ function Result(p: Props) {
       <div className="pane">
         {!alive && <Message game={g} />}
         <div className="push" />
-        <a className="btn n-blue wiki" href={`https://en.wikipedia.org/wiki/${me.wiki}`} target="_blank" rel="noopener noreferrer">
-          <Icon name="lens" /><span>실제 미생물 보러가기<small>{me.name} 위키피디아 (영어)</small></span>
-        </a>
+        {me.wiki ? (
+          <a className="btn n-blue wiki" href={`https://en.wikipedia.org/wiki/${me.wiki}`} target="_blank" rel="noopener noreferrer">
+            <Icon name="lens" /><span>실제 미생물 보러가기<small>{me.name} 위키피디아 (영어)</small></span>
+          </a>
+        ) : <p className="nd">내가 만든 상상의 미생물이에요.</p>}
         <button className="btn n-go cta" onClick={p.onAgain}>새로 분양받기</button>
         <div className="grid2">
           <button className="btn n-btn" onClick={p.onDex}><Icon name="book" /> 도감 보기</button>
@@ -95,7 +98,7 @@ function Result(p: Props) {
 }
 
 export default function Play(p: Props) {
-  const g = p.game;
+  const g = p.game, drugs = drugsIn(g);
   if (isOver(g)) return <Result {...p} />;
   if (g.day === 0)
     return (
@@ -130,13 +133,13 @@ export default function Play(p: Props) {
         <div className={`grp ${g.tab === "food" ? "on" : ""}`}>
           <p className="ask gh"><Icon name="flask" /> 밥 주기 <small>하루 한 번</small></p>
           <div className="grid2">
-            {g.foods.map(([name], i) => <button key={name} className={`btn ${g.fed ? "n-off" : "n-btn"}`} disabled={g.fed} onClick={() => p.onFeed(i)}>{name}</button>)}
+            {g.foods.map(([name], i) => <button key={name} style={fit(name, 19, 145)} className={`btn ${g.fed ? "n-off" : "n-btn"}`} disabled={g.fed} onClick={() => p.onFeed(i)}>{name}</button>)}
           </div>
         </div>
         <div className={`grp ${g.tab === "drug" ? "on" : ""}`}>
           <p className="ask gh"><Icon name="vial" /> 항미생물제 <small>오염됐을 때 열려요</small></p>
           <div className="grid2 drugs">
-            {DRUGS.map(({ name }) => <button key={name} className={`btn ${g.bug ? "n-btn" : "n-off"}`} disabled={!g.bug} onClick={() => p.onDrug(name)}>{name}</button>)}
+            {drugs.map((name, i) => <button key={name} style={{ ...fit(name, 17, 145), ...(i === drugs.length - 1 && drugs.length % 2 === 0 ? { gridColumn: "auto" } : {}) }} className={`btn ${g.bug ? "n-btn" : "n-off"}`} disabled={!g.bug} onClick={() => p.onDrug(name)}>{name}</button>)}
           </div>
         </div>
         <div className="push" />

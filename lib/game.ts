@@ -1,5 +1,6 @@
 // 게임 규칙 계산. 화면과 저장은 다루지 않는다. 숫자는 모두 data/game.json에 있다.
 import data from "../data/game.json" with { type: "json" };
+import type { Look } from "./look.ts";
 
 export type Medium = "NA" | "YPDA";
 export interface Microbe {
@@ -11,6 +12,7 @@ export interface Microbe {
   killedBy: string[];
   wiki: string;
   wash: string;
+  look?: Look; // 사용자가 만든 미생물에만 있음
 }
 export type Grade = "S" | "A" | "D" | "실패";
 export interface Segment {
@@ -53,10 +55,15 @@ export const RULES = data.rules;
 export const MEDIA = data.media;
 export const DRUGS = data.drugs;
 export const MICROBES = data.microbes as Microbe[];
-const byId = new Map(MICROBES.map((m) => [m.id, m]));
-export const isMicrobe = (id: string) => byId.has(id);
+// 사용자가 만든 미생물. 이 기기의 저장소에서 읽은 것을 화면이 넣어 준다
+let custom: Microbe[] = [];
+export const setCustomMicrobes = (list: Microbe[]) => { custom = [...list]; };
+export const customMicrobes = (): readonly Microbe[] => custom;
+const everyone = () => (custom.length ? [...MICROBES, ...custom] : MICROBES);
+const find = (id: string) => everyone().find((m) => m.id === id);
+export const isMicrobe = (id: string) => find(id) !== undefined;
 export function microbe(id: string): Microbe {
-  const m = byId.get(id);
+  const m = find(id);
   if (!m) throw new Error(`없는 미생물: ${id}`);
   return m;
 }
@@ -71,8 +78,17 @@ export function shuffle<T>(list: readonly T[], random: Random): T[] {
 }
 
 /** 내 친구를 다치게 하지 않고 없앨 약이 있는 침입자만 나온다 */
-export const invadersOf = (id: string): string[] =>
-  MICROBES.filter((b) => b.id !== id && b.killedBy.some((d) => !microbe(id).killedBy.includes(d))).map((b) => b.id);
+export const invadersOf = (id: string): string[] => invadersFor(microbe(id), everyone());
+export const invadersFor = (me: Microbe, from: readonly Microbe[]): string[] =>
+  from.filter((b) => b.id !== me.id && b.killedBy.some((d) => !me.killedBy.includes(d))).map((b) => b.id);
+
+const isBasicDrug = (name: string) => DRUGS.some((d) => d.name === name);
+/** 이번 판에서 고를 수 있는 약: 기본 약과, 이번 판에 나오는 내 미생물의 약 */
+export function drugsIn(g: Game): string[] {
+  const ids = [g.me, ...Object.values(g.invaders), g.bug?.id].filter((id) => id !== undefined);
+  const own = ids.flatMap((id) => microbe(id).killedBy).filter((d) => !isBasicDrug(d));
+  return [...DRUGS.map((d) => d.name), ...new Set(own)];
+}
 
 export const isOver = (g: Game) => g.hp <= 0 || g.day > RULES.days;
 export const gradeOf = (g: Game): Grade =>
@@ -81,14 +97,17 @@ export const gradeOf = (g: Game): Grade =>
 // 일반 모드는 한 줄 설명을 붙이고, 하드 모드는 붙이지 않는다
 const tip = (text: string): Line => [{ text: `💡 ${text}`, small: true }];
 const say = (hard: boolean, base: string, why: string): Line[] => (hard ? [[{ text: base }]] : [[{ text: base }], tip(why)]);
-const foodWhy = (name: string) => (data.foodWhy as Record<string, string>)[name] ?? "";
-const drugWhy = (name: string) => DRUGS.find((d) => d.name === name)?.why ?? "";
-const staleWhy = (name: string | null) => (data.staleWhy as Record<string, string>)[name ?? ""] ?? data.staleWhy._default;
+const foodWhy = (name: string) => (data.foodWhy as Record<string, string>)[name] ?? "내가 정한 밥이에요.";
+const drugWhy = (name: string) => DRUGS.find((d) => d.name === name)?.why ?? "내가 정한 약이에요.";
+const staleWhy = (name: string | null) =>
+  (data.staleWhy as Record<string, string>)[name ?? ""] ?? (name && name in data.foodWhy ? data.staleWhy._default : data.staleWhy._custom);
 
 const calm = (g: Game): Game => ({ ...g, eat: false, ouch: false });
 
-export function newGame(hard: boolean, random: Random): Game {
-  const me = MICROBES[Math.floor(random() * MICROBES.length)];
+/** id를 주면 그 미생물로, 주지 않으면 무작위로 분양받는다 */
+export function newGame(hard: boolean, random: Random, id?: string): Game {
+  const all = everyone();
+  const me = id ? microbe(id) : all[Math.floor(random() * all.length)];
   const inv = shuffle(invadersOf(me.id), random);
   const foods = shuffle(me.foods.map((n, i): [string, number] => [n, RULES.foodValues[i]]), random);
   return {

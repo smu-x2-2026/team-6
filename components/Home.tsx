@@ -1,7 +1,7 @@
 import { MICROBES } from "@/lib/game";
 import { Icon, Sprite } from "./Sprite";
 
-export default function Home({ onStart, onDex }: { onStart: (hard: boolean) => void; onDex: () => void }) {
+export default function Home({ onStart, onDex, onMaker }: { onStart: (hard: boolean) => void; onDex: () => void; onMaker: () => void }) {
   return (
     <main className="scr">
       <div className="hello">
@@ -20,7 +20,10 @@ export default function Home({ onStart, onDex }: { onStart: (hard: boolean) => v
       <div className="push" />
       <button className="btn n-go cta" onClick={() => onStart(false)}>일반 모드 · 노트와 설명</button>
       <button className="btn n-blue cta" onClick={() => onStart(true)}>하드 모드 · 도움말 없음</button>
-      <button className="btn n-btn" onClick={onDex}><Icon name="book" /> 도감</button>
+      <div className="grid2">
+        <button className="btn n-btn" onClick={onMaker}><Icon name="flask" /> 미생물 만들기</button>
+        <button className="btn n-btn" onClick={onDex}><Icon name="book" /> 도감</button>
+      </div>
     </main>
   );
 }

@@ -23,6 +23,14 @@
   "gradeA": 350,
   "recordLimit": 50
  },
+ "custom": {
+  "maxMicrobes": 15,
+  "nameLength": 10,
+  "foodLength": 20,
+  "drugLength": 14,
+  "maxOwnDrugs": 3,
+  "minInvaders": 2
+ },
  "media": {
   "NA": {
    "for": "세균",
@@ -84,7 +92,8 @@
   "Acetate": "영양이 한쪽으로 치우쳐",
   "Malate": "영양이 한쪽으로 치우쳐",
   "Citrate": "영양이 한쪽으로 치우쳐",
-  "_default": "산 같은 부산물이 쌓여"
+  "_default": "산 같은 부산물이 쌓여",
+  "_custom": "영양이 한쪽으로 치우쳐"
  },
  "microbes": [
   {

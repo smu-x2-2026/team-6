@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Medium } from "@/lib/game";
 import QuitButton from "./QuitButton";
+import { MicrobeSprite } from "./MicrobeSprite";
 import { snap, Sprite, spriteSize, UNIT } from "./Sprite";
 
 const COLONIES = [[-21, -18], [20, -15], [18, 19], [-17, 16]];
@@ -66,8 +67,8 @@ export default function Smear({ me, medium, keyboard, onDone, onQuit }: { me: st
           <Sprite name={`dish-${medium}-big`} x={w / 2} y={h / 2} />
           <div id="trail">{trail.map(([x, y], i) => <i key={i} style={{ left: snap(x) - 3, top: snap(y) - 3 }} />)}</div>
           <div id="col" style={{ opacity: progress / 100, filter: `blur(${8 * (1 - progress / 100)}px)` }}>
-            {COLONIES.map(([x, y], i) => <Sprite key={i} name={`${me}-dot1`} x={w / 2 + x * UNIT} y={h / 2 + y * UNIT} />)}
-            <Sprite name={`${me}-s`} x={w / 2} y={h / 2} />
+            {COLONIES.map(([x, y], i) => <MicrobeSprite key={i} id={me} kind="dot1" x={w / 2 + x * UNIT} y={h / 2 + y * UNIT} />)}
+            <MicrobeSprite id={me} kind="small" x={w / 2} y={h / 2} />
           </div>
           <i className="sp" id="spr" style={{ width: sw, height: sh, backgroundImage: "url(/sprites/spreader.png)", left: snap(spot[0] - sw / 2), top: snap(spot[1] - 6) }} />
         </div>

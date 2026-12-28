@@ -1,17 +1,18 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as G from "@/lib/game";
-import { addRecord } from "@/lib/storage";
+import { addRecord, loadCustom } from "@/lib/storage";
 import Dex from "./Dex";
 import Home from "./Home";
 import { FlipQuestion, Incubate } from "./Incubator";
+import Maker from "./maker/Maker";
 import MiniGame from "./mini/MiniGame";
 import Note from "./Note";
 import Play from "./Play";
 import Smear from "./Smear";
 import { spriteNames } from "./Sprite";
 
-type Screen = { at: "home" } | { at: "dex" } | { at: "play" } | { at: "mini"; id: string };
+type Screen = { at: "home" } | { at: "dex" } | { at: "maker" } | { at: "play" } | { at: "mini"; id: string };
 type Overlay = { at: "smear"; keyboard: boolean } | { at: "flip" } | { at: "incubate"; next: number } | null;
 
 export default function ColonyGame() {
@@ -33,8 +34,10 @@ export default function ColonyGame() {
 
   const go = (to: Screen) => { put(null); setOverlay(null); setNote(false); setScreen(to); };
   const home = () => go({ at: "home" });
-  const start = (mode: boolean) => { setHard(mode); setOverlay(null); put(G.newGame(mode, Math.random)); setScreen({ at: "play" }); };
+  const start = (mode: boolean, id?: string) => { setHard(mode); setOverlay(null); put(G.newGame(mode, Math.random, id)); setScreen({ at: "play" }); };
 
+  // 이 기기에 저장된 내 미생물을 게임에 넣는다
+  useEffect(() => G.setCustomMicrobes(loadCustom()), []);
   // 그림을 미리 받아 두어 표정이 바뀔 때 깜빡이지 않게 한다
   useEffect(() => { spriteNames.forEach((n) => { new Image().src = `/sprites/${n}.png`; }); }, []);
 
@@ -65,7 +68,8 @@ export default function ColonyGame() {
   return (
     <>
       <div id="frame" inert={overlay !== null || note}>
-        {screen.at === "home" && <Home onStart={start} onDex={() => go({ at: "dex" })} />}
+        {screen.at === "home" && <Home onStart={start} onDex={() => go({ at: "dex" })} onMaker={() => go({ at: "maker" })} />}
+        {screen.at === "maker" && <Maker onHome={home} onPlay={(id) => start(false, id)} />}
         {screen.at === "dex" && <Dex onHome={home} onMini={(id) => go({ at: "mini", id })} />}
         {screen.at === "mini" && <MiniGame id={screen.id} hard={hard} onDex={() => go({ at: "dex" })} />}
         {screen.at === "play" && game && (

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { microbe } from "@/lib/game";
-import { average, MINI, miniGrade, type Art, type MiniStep } from "@/lib/minigame";
+import { answerOf, average, MINI, miniGrade, type Art, type MiniStep } from "@/lib/minigame";
 import { saveMiniBest } from "@/lib/storage";
 import Pips from "../Pips";
 import { Icon, Sprite } from "../Sprite";
@@ -10,10 +10,10 @@ import Keep from "./Keep";
 import Rub from "./Rub";
 import Trace from "./Trace";
 
-function Round({ step, onEnd }: { step: MiniStep; onEnd: (score: number) => void }) {
+function Round({ step, hint, onEnd }: { step: MiniStep; hint?: string; onEnd: (score: number) => void }) {
   const p = step.play;
   if (p.y === "t") return <Trace play={p} onEnd={onEnd} />;
-  if (p.y === "d") return <Drop play={p} onEnd={onEnd} />;
+  if (p.y === "d") return <Drop play={p} hint={hint} onEnd={onEnd} />;
   if (p.y === "r") return <Rub play={p} onEnd={onEnd} />;
   return <Keep play={p} onEnd={onEnd} />;
 }
@@ -88,11 +88,14 @@ export default function MiniGame({ id, hard, onDex }: { id: string; hard: boolea
           {answered ? (
             <>
               <div className="fb n-panel" aria-live="polite"><p className="resh">{score >= 85 ? "아주 좋아요!" : score >= 60 ? "좋아요" : "아쉬워요"}</p><p>{score}점</p></div>
+              {step.play.y === "d" && step.why && (
+                <p className="why n-msg"><b>정답 · {answerOf(step.play)}</b>{step.why}</p>
+              )}
               <div className="push" />
               <button ref={main} className="btn n-go cta" onClick={next}>{at === total - 1 ? "결과 보기" : "다음 단계"}</button>
             </>
           ) : (
-            <Round key={at} step={step} onEnd={(s) => setScores((all) => [...all, s])} />
+            <Round key={at} step={step} hint={hard ? undefined : step.hint} onEnd={(s) => setScores((all) => [...all, s])} />
           )}
         </div>
       </div>

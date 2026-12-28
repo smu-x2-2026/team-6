@@ -8,7 +8,8 @@ export interface DropPlay { y: "d"; q: string; opt: string[] } // opt의 첫 번
 export interface RubPlay { y: "r"; seq: [name: string, arrow: Arrow][]; n: number }
 export interface KeepPlay { y: "k"; min: number; max: number; lo: number; hi: number; u: string; v: number; drift: number; name?: string }
 export type Play = TracePlay | DropPlay | RubPlay | KeepPlay;
-export interface MiniStep { title: string; desc: string; art: Art[]; play: Play }
+/** hint: 고르기 문제를 풀기 전에 보여 주는 뜻풀이, why: 푼 뒤에 보여 주는 정답 설명 */
+export interface MiniStep { title: string; desc: string; hint?: string; why?: string; art: Art[]; play: Play }
 export interface MiniGameData { name: string; made: string; product: string; tail: string; steps: MiniStep[] }
 
 export const MINI_RULES = data.rules;
@@ -50,6 +51,8 @@ export function traceMove(s: TraceState, pts: Point[], x: number, y: number): Tr
 }
 
 export const traceScore = (s: TraceState, total: number) => (s.at / (total - 1)) * 100 - s.miss * MINI_RULES.traceMiss;
+/** 고르기 문제의 정답 */
+export const answerOf = (p: DropPlay) => p.opt[0];
 export const dropScore = (ok: boolean, wrong: number) => (ok ? 100 - wrong * MINI_RULES.dropWrong : 0);
 export const rubScore = (n: number, total: number, bad: number) => (n / total) * 100 - bad * MINI_RULES.rubWrong;
 export const keepScore = (inside: number, all: number) => (all ? (inside / all / MINI_RULES.keepTarget) * 100 : 0);

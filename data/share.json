@@ -1,0 +1,12 @@
+{
+  "_note": "결과 공유에 쓰는 글과 주소. {name}=미생물 이름, {grade}=등급, {size}=콜로니 크기, {day}=실패한 날. 이름과 점수만 넣고 개인정보는 넣지 않는다.",
+  "url": "https://colony-pet.vercel.app",
+  "title": "콜로니 키우기 (Pet your colony pet!)",
+  "win": "{name} 키우기 {grade}등급! 콜로니 크기 {size}점",
+  "fail": "{name} 키우기 실패… {day}일째에 끝났어요. 콜로니 크기 {size}점",
+  "hard": " (하드 모드)",
+  "invite": "미생물을 분양받아 5일 동안 돌보는 게임이에요. 나도 키워 보기 →",
+  "button": "결과 공유",
+  "copied": "복사했어요!",
+  "prompt": "아래 글을 복사해서 보내 주세요."
+}

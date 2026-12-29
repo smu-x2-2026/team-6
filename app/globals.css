@@ -65,6 +65,7 @@ button.btn:not(:disabled):active,a.btn:active{transform:translateY(3px)}
 .tabs .btn{flex:1}
 .dotred{position:absolute;right:-3px;top:-3px;width:12px;height:12px;background:var(--red);border:3px solid var(--ink)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.grid3 .btn{padding:0 3px;gap:3px;white-space:nowrap}
 .drugs .btn{min-height:48px;font-size:17px}
 .drugs .btn:last-child{grid-column:1/-1}
 .grp{display:none}

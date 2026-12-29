@@ -16,7 +16,7 @@ export type View = "wide" | "tall";
 
 interface Colors { base: string; light: string; shade: string; tip: string; line: string; crease: string }
 interface Cuff { h: number; color: string; rib: number; ribColor?: string; trim?: string; line?: string; long?: boolean }
-interface Glove { id: string; shadow?: string; texture?: string; merge?: boolean; colors?: Colors; cuff?: Cuff; drop?: { base: string; light: string; line: string }; chill?: string }
+interface Glove { id: string; shadow?: string; texture?: string; merge?: boolean; colors?: Colors; cuff?: Cuff; picture?: string; chill?: string }
 export interface Item { id: string; name: string; free?: boolean; plain?: boolean; glove?: string; hat?: string; paper?: string; line?: string }
 const LISTS: Record<Kind, Item[]> = { hand: data.hands, wall: data.walls };
 export const itemsOf = (kind: Kind): Item[] => LISTS[kind];
@@ -64,11 +64,14 @@ export function newlyOpen(before: Earned, after: Earned): Record<Kind, string[]>
   return { hand: of("hand"), wall: of("wall") };
 }
 
+/** 손 그림 파일의 이름. 직접 그린 그림을 쓰는 스킨이면 그 그림, 아니면 맨손 */
+export const handFile = (gloveId: string, view: View) => `${(data.gloves as Glove[]).find((g) => g.id === gloveId)?.picture ?? "big"}-${view}.png`;
+
 /* ---- 장갑: 큰 손 그림의 살색을 장갑 색으로 바꾸고, 무늬와 장갑 목을 더한다 ---- */
 /** 손 그림(p)에 장갑을 끼운다. p를 바로 고친다. 맨손이면 그대로 둔다 */
 export function dressHand(p: Pic, gloveId: string, view: View): Pic {
   const G = (data.gloves as Glove[]).find((g) => g.id === gloveId);
-  if (!G) return p;
+  if (!G || G.picture) return p; // 맨손, 또는 이미 다 그려진 그림
   const V = data.hand[view], skin = data.hand.skin as Colors, C = G.colors ?? skin, cuff = G.cuff;
   const keys = Object.keys(skin) as (keyof Colors)[];
   // 장갑 목이 시작하는 줄과 끝나는 줄. 장갑 목이 없으면(살색만 바뀌는 스킨) 팔 끝까지 칠한다
@@ -111,7 +114,6 @@ export function dressHand(p: Pic, gloveId: string, view: View): Pic {
   if (G.texture === "knit") { for (let y = 0; y < cuffY; y++) for (let x = 0; x < p.w; x++) if (base(x, y) && y % 2 === 0 && (x + y) % 4 === 0) dot(p, x, y, C.shade); }
   if (G.texture === "fuzz") { const r = dice(7); for (let y = 0; y < cuffY; y++) for (let x = 0; x < p.w; x++) { const n = r(); if (base(x, y)) { if (n < 0.07) dot(p, x, y, C.shade); else if (n > 0.95) dot(p, x, y, C.light); } } }
   if (G.texture === "grip") { for (let y = py0; y <= py1; y += 3) for (let x = px0 + ((y - py0) % 2 ? 2 : 0); x <= px1; x += 4) if (base(x, y) && base(x + 2, y) && base(x - 2, y)) dot(p, x, y, C.shade); }
-  if (G.texture === "sweat" && G.drop) sweat(p, K, G.drop, V.cuff);
   if (G.texture === "chill" && G.chill) shiver(p, K, G.chill, V.cuff);
   if (!cuff) return p;
   // 3. 장갑 목: 팔을 가로지르는 띠. 팔보다 한 칸씩 넓다
@@ -137,21 +139,6 @@ function edges(p: Pic, K: At) {
   while (top < p.h && !Array.from({ length: p.w }, (_, x) => K(x, top)).some(Boolean)) top++;
   const span = (y: number): [number, number] | null => { let a = 0, b = p.w - 1; while (a < p.w && !K(a, y)) a++; while (b >= 0 && !K(b, y)) b--; return a <= b ? [a, b] : null; };
   return { top, span };
-}
-const DROP = ["   e   ", "  eDe  ", "  eDe  ", " eDDDe ", "eDSDDDe", "eDSDDDe", "eDDSDDe", " eDDDe ", "  eee  "];
-/** 땀 나는 손: 손 위에만 땀방울이 맺힌다. 손 바깥에는 그리지 않는다 */
-function sweat(p: Pic, K: At, c: { base: string; light: string; line: string }, wrist: number) {
-  const put = (x0: number, y0: number) => DROP.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== " ") dot(p, x0 + i, y0 + j, ch === "e" ? c.line : ch === "S" ? c.light : c.base); }));
-  const r = dice(11), placed: [number, number][] = [], inside = (x: number, y: number) => { const k = K(x, y); return k !== null && k !== "line"; };
-  let area = 0;
-  for (let y = 0; y < wrist; y++) for (let x = 0; x < p.w; x++) if (K(x, y)) area++;
-  const want = Math.max(4, Math.round(area / 1400));
-  for (let tries = 0; tries < 900 && placed.length < want; tries++) {
-    const x = Math.floor(r() * (p.w - 9)), y = Math.floor(r() * (wrist - 11));
-    if (![[0, 0], [6, 0], [0, 8], [6, 8], [-2, 4], [8, 4], [3, -2], [3, 10]].every(([i, j]) => inside(x + i, y + j))) continue;
-    if (placed.some(([a, b]) => Math.hypot(a - x, b - y) < 17)) continue;
-    placed.push([x, y]); put(x, y);
-  }
 }
 /** 빨개진 손: 손 양옆에 덜덜 떠는 선 */
 function shiver(p: Pic, K: At, c: string, wrist: number) {

@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { microbe } from "@/lib/game";
 import { answerOf, average, MINI, miniGrade, type Art, type MiniStep } from "@/lib/minigame";
+import { miniResultSound } from "@/lib/sound";
 import { saveMiniBest } from "@/lib/storage";
 import Pips from "../Pips";
+import { play as playSound } from "../sound";
 import { Icon, Sprite } from "../Sprite";
 import Drop from "./Drop";
 import Keep from "./Keep";
@@ -36,6 +38,8 @@ export default function MiniGame({ id, hard, onDex }: { id: string; hard: boolea
   const [scores, setScores] = useState<number[]>([]);
   const main = useRef<HTMLButtonElement>(null);
   const answered = scores.length > at, finished = at >= total;
+  const cheer = finished ? miniResultSound(average(scores)) : null; // 본게임처럼 A등급 이상은 환호, D등급은 야유
+  useEffect(() => { if (cheer) playSound(cheer); }, [cheer]);
   useEffect(() => { if (answered || finished) main.current?.focus({ preventScroll: true }); }, [answered, finished]);
 
   const next = () => {

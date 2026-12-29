@@ -14,7 +14,7 @@ function crop(from: Pic, x: number, y: number, w: number, h: number): Pic {
 async function preview(kind: Kind, id: string): Promise<Pic | null> {
   if (kind === "wall") return paintWall(id, 69, 39);
   const look = outfitOf({ hand: id, wall: "" }), hand = await glovedHand("tall", look.glove), hat = hatOn("tall", look.hat);
-  if (!hat) return crop(hand, 36, 22, 69, 39);
+  if (!hat) return crop(hand, 36, look.glove === "sweat" ? 44 : 22, 69, 39); // 땀방울은 손가락 아래쪽에 있어서 조금 내려 자른다
   stamp(hand, hat.pic, hat.x, hat.y);
   return crop(hand, 52, 2, 69, 39);
 }

@@ -464,16 +464,16 @@ export function startScene(el: SceneParts, friends: Friend[], decor: Outfit, eve
     wake();
   }
   const refill = () => { void fill(); };
-  const onResize = () => { const box = el.scene.parentElement!; if (`${box.clientWidth}x${box.clientHeight}` !== filled) refill(); };
+  const watch = new ResizeObserver(([{ target: box }]) => { if (`${box.clientWidth}x${box.clientHeight}` !== filled) refill(); }); // 화면 크기나 배율이 바뀌면 다시 놓는다
   wideQuery.addEventListener("change", refill);
-  addEventListener("resize", onResize);
+  watch.observe(el.scene.parentElement!);
   refill();
 
   return () => {
     alive = false;
     if (raf) cancelAnimationFrame(raf);
     wideQuery.removeEventListener("change", refill);
-    removeEventListener("resize", onResize);
+    watch.disconnect();
     for (const a of actors) { quiet(a); a.el.remove(); }
   };
 }

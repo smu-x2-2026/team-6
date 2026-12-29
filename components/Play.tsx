@@ -75,7 +75,7 @@ function Result(p: Props) {
   const g = p.game, grade = gradeOf(g), me = microbe(g.me), alive = g.hp > 0, use = usageOf(g.me);
   const scale = [["D", "350점 미만"], ["A", "350점 이상"], ["S", "450점 이상"]];
   return (
-    <main className="scr two play">
+    <main className="scr two play end">
       <div className="pane">
         <TopBar {...p} /><Scene game={g} />
         <div className="res">
@@ -153,6 +153,7 @@ export default function Play(p: Props) {
             <Icon name="vial" /> 항미생물제{g.bug && g.tab !== "drug" && <><i className="dotred" /><span className="vh">침입 있음</span></>}
           </button>
         </div>
+        <div className="grps">
         <div className={`grp ${g.tab === "food" ? "on" : ""}`}>
           <p className="ask gh"><Icon name="flask" /> 밥 주기 <small>하루 한 번</small></p>
           <div className="grid2">
@@ -164,6 +165,7 @@ export default function Play(p: Props) {
           <div className="grid2 drugs">
             {drugs.map((name, i) => <button key={name} style={{ ...fit(name, 17, 145), ...(i === drugs.length - 1 && drugs.length % 2 === 0 ? { gridColumn: "auto" } : {}) }} className={`btn ${g.bug ? "n-btn" : "n-off"}`} disabled={!g.bug} onClick={() => p.onDrug(name)}>{name}</button>)}
           </div>
+        </div>
         </div>
         <div className="push" />
         <button className={`btn ${g.bug ? "n-btn" : "n-go"} cta`} onClick={p.onNext}>{g.day < RULES.days ? "다음 날로 넘어가기" : "마지막 날 마치기"}</button>

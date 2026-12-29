@@ -5,6 +5,7 @@ import { useState } from "react";
 import { MICROBES } from "@/lib/game";
 import { LANDING, TABS, fill, type TabId } from "@/lib/landing";
 import { Icon, Sprite } from "../Sprite";
+import { useClickSound } from "../useClickSound";
 
 const { intro, shots, guide } = LANDING;
 
@@ -50,7 +51,7 @@ function Preview() {
       </div>
       <figure className="lshot" aria-live="polite">
         {/* eslint-disable-next-line @next/next/no-img-element -- 게임 화면을 찍은 그림을 그대로 보여 준다 */}
-        <img key={shot.file} src={`/landing/${shot.file}.jpg`} alt={`${shot.name} 화면`} />
+        <img key={shot.file} src={`/landing/${shot.file}.webp`} alt={`${shot.name} 화면`} />
         <figcaption><b>{shot.name}</b>{shot.text}</figcaption>
       </figure>
     </div>
@@ -77,6 +78,7 @@ function Guide() {
 
 export default function Landing() {
   const [tab, setTab] = useState<TabId>("intro");
+  useClickSound();
   const name = TABS.find((t) => t.id === tab)?.name;
   return (
     <main id="frame">

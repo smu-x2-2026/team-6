@@ -4,7 +4,7 @@ import * as G from "../lib/game.ts";
 import { LEVEL, RATTLE_SECONDS, schedule } from "../components/sound.ts";
 import * as M from "../lib/meet.ts";
 import * as MG from "../lib/minigame.ts";
-import { INCUBATE_SOUND, resultSound, SOUNDS, soundFor } from "../lib/sound.ts";
+import { CLICK_SOUND, INCUBATE_SOUND, miniResultSound, resultSound, SOUNDS, soundFor } from "../lib/sound.ts";
 
 const never = () => 0.99;
 const start = (): G.Game => ({ ...G.finishSmear(G.newGame(false, () => 0, "ecoli")), flip: true });
@@ -34,6 +34,20 @@ test("효과음: 결과 화면은 A등급 이상이면 환호, D등급과 실패
   const at = (size: number, over: Partial<G.Game> = {}) => resultSound({ ...end, size, ...over });
   assert.deepEqual([at(450), at(350), at(349), at(500, { hp: 0 })], ["cheer", "cheer", "boo", "boo"]);
   assert.equal(resultSound(start()), null); // 아직 끝나지 않은 판
+});
+
+test("효과음: 미니게임 결과도 본게임처럼 A등급 이상이면 환호, D등급은 야유", () => {
+  const { gradeA, gradeS } = MG.MINI_RULES;
+  assert.deepEqual([100, gradeS, gradeA, gradeA - 1, 0].map(miniResultSound), ["cheer", "cheer", "cheer", "boo", "boo"]);
+});
+
+test("효과음: 버튼 소리는 다른 소리와 겹치지 않는 짧은 소리다", () => {
+  const others = [...G.MICROBES.map((m) => M.soundOf(m.id)), M.soundOf("my-1"), M.GRAB_SOUND, INCUBATE_SOUND, MG.PIECE_SOUND, MG.MISS_SOUND];
+  assert.ok(!others.includes(CLICK_SOUND));
+  const fake = fakeDevice();
+  schedule(fake.device, CLICK_SOUND, 0);
+  assert.ok(fake.end() > 0.02 && fake.end() <= 0.12, `${fake.end()}초`);
+  assert.ok((LEVEL[CLICK_SOUND] ?? 0) > 0.1 && LEVEL[CLICK_SOUND]! <= 4);
 });
 
 /** 소리를 내지 않는 가짜 오디오 장치. 소리가 끝나는 시각만 적어 둔다 */

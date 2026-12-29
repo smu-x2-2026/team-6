@@ -10,7 +10,8 @@ import { useRound } from "./useRound";
 export default function Drop({ play, hint, onEnd }: { play: DropPlay; hint?: string; onEnd: (score: number) => void }) {
   const [pieces] = useState(() => shuffle(play.opt, Math.random));
   const [wrong, setWrong] = useState<string[]>([]);
-  const [drag, setDrag] = useState<{ name: string; x: number; y: number; dx: number; dy: number } | null>(null);
+  // zoom은 휴대폰에서 화면을 줄인 배율. 손가락이 움직인 거리를 이만큼 나눠야 조각이 손가락을 따라온다
+  const [drag, setDrag] = useState<{ name: string; x: number; y: number; dx: number; dy: number; zoom: number } | null>(null);
   const slot = useRef<HTMLDivElement>(null);
   const result = useRef({ ok: false, wrong: 0 });
   const { left, finish, ended } = useRound(MINI_RULES.seconds.d, () => dropScore(result.current.ok, result.current.wrong), onEnd);
@@ -42,8 +43,8 @@ export default function Drop({ play, hint, onEnd }: { play: DropPlay; hint?: str
           <button
             key={name} className="btn n-btn piece" disabled={wrong.includes(name)}
             style={drag?.name === name ? { transform: `translate(${drag.dx}px,${drag.dy}px)` } : undefined}
-            onPointerDown={(e) => { e.preventDefault(); capture(e.currentTarget, e.pointerId); playSound(PIECE_SOUND); setDrag({ name, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }); }}
-            onPointerMove={(e) => { if (drag?.name === name) setDrag({ ...drag, dx: e.clientX - drag.x, dy: e.clientY - drag.y }); }}
+            onPointerDown={(e) => { e.preventDefault(); capture(e.currentTarget, e.pointerId); playSound(PIECE_SOUND); setDrag({ name, x: e.clientX, y: e.clientY, dx: 0, dy: 0, zoom: e.currentTarget.getBoundingClientRect().width / e.currentTarget.offsetWidth }); }}
+            onPointerMove={(e) => { if (drag?.name === name) setDrag({ ...drag, dx: (e.clientX - drag.x) / drag.zoom, dy: (e.clientY - drag.y) / drag.zoom }); }}
             onPointerUp={up} onPointerCancel={() => setDrag(null)}
             onClick={(e) => { if (e.detail === 0) put(name); }}
           >

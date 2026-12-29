@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type PointerEvent } from "react";
-import { MINI_RULES, rubScore, type Arrow, type RubPlay } from "@/lib/minigame";
+import { MINI_RULES, rubScore, rubSound, type Arrow, type RubPlay } from "@/lib/minigame";
+import { play as playSound } from "../sound";
 import RoundFrame, { capture, padPoint } from "./RoundFrame";
 import { useRound } from "./useRound";
 
@@ -19,6 +20,7 @@ export default function Rub({ play, onEnd }: { play: RubPlay; onEnd: (score: num
     const s = state.current, right = arrow === play.seq[s.n % play.seq.length][1];
     if (right) s.n++;
     else s.bad++;
+    playSound(rubSound(right)); // 화살표 하나마다 '휙'
     setView({ n: s.n, wrong: !right });
     if (s.n >= play.n) finish();
   };

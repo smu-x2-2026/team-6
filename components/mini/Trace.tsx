@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { MINI_RULES, traceMove, tracePath, tracePoints, traceScore, type TracePlay } from "@/lib/minigame";
+import { MINI_RULES, MISS_SOUND, traceMove, tracePath, tracePoints, traceScore, traceSound, traceSoundDue, type TracePlay } from "@/lib/minigame";
+import { play as playSound } from "../sound";
 import RoundFrame, { capture, padPoint } from "./RoundFrame";
 import { useRound } from "./useRound";
 
@@ -19,11 +20,19 @@ export default function Trace({ play, onEnd }: { play: TracePlay; onEnd: (score:
   const points = useMemo(() => tracePoints(path), [path]);
   const state = useRef({ at: 0, off: false, miss: 0 });
   const down = useRef(false);
+  const lastSound = useRef(0);
   const [at, setAt] = useState(0);
   const { left, finish, ended } = useRound(MINI_RULES.seconds.t, () => traceScore(state.current, points.length), onEnd);
   const move = (e: PointerEvent<SVGSVGElement>) => {
     if (!down.current || ended.current) return;
-    state.current = traceMove(state.current, points, ...padPoint(e, e.currentTarget));
+    const before = state.current;
+    state.current = traceMove(before, points, ...padPoint(e, e.currentTarget));
+    // 선을 따라 나아갈 때마다 소리가 난다. 빨리 그어도 소리가 뭉치지 않게 사이를 둔다
+    if (state.current.miss > before.miss) playSound(MISS_SOUND);
+    else if (traceSoundDue(play, before.at, state.current.at) && e.timeStamp - lastSound.current > MINI_RULES.traceSoundGap * 1000) {
+      lastSound.current = e.timeStamp;
+      playSound(traceSound(play));
+    }
     setAt(state.current.at);
     if (state.current.at >= points.length - 1) finish();
   };

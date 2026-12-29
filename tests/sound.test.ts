@@ -3,6 +3,7 @@ import test from "node:test";
 import * as G from "../lib/game.ts";
 import { LEVEL, RATTLE_SECONDS, schedule } from "../components/sound.ts";
 import * as M from "../lib/meet.ts";
+import * as MG from "../lib/minigame.ts";
 import { INCUBATE_SOUND, resultSound, SOUNDS, soundFor } from "../lib/sound.ts";
 
 const never = () => 0.99;
@@ -95,5 +96,36 @@ test("효과음: 만나기 소리는 모두 크기 맞춤 값이 있고, 집을 
   const fake = fakeDevice();
   schedule(fake.device, M.GRAB_SOUND, 0);
   assert.ok(fake.end() > 0.05 && fake.end() <= 0.3, "집을 때 소리는 짧아야 한다");
+});
+
+test("효과음: 미니게임은 형식마다 알맞은 소리가 난다", () => {
+  const plays = Object.values(MG.MINI).flatMap((g) => g!.steps.map((s) => s.play));
+  const cut = plays.find((p): p is MG.TracePlay => p.y === "t" && !!p.dna)!, lines = plays.filter((p): p is MG.TracePlay => p.y === "t" && !p.dna);
+  assert.equal(MG.traceSound(cut), "snip"); // 플라스미드 자르기는 싹둑
+  assert.ok(lines.length > 0 && lines.every((p) => MG.traceSound(p) === "draw"));
+  assert.deepEqual([MG.dropSound(true, true), MG.dropSound(true, false), MG.dropSound(false, false)], ["right", "wrong", "put"]);
+  assert.equal(MG.PIECE_SOUND, "pick");
+  assert.deepEqual([MG.rubSound(true), MG.rubSound(false)], ["whoosh", "wrong"]);
+  assert.deepEqual([MG.keepSound(1), MG.keepSound(-1)], ["up", "down"]);
+  assert.notEqual(MG.keepSound(1), MG.keepSound(-1));
+});
+
+test("효과음: 선을 따라 몇 점 나아갈 때마다 한 번씩 난다", () => {
+  const cut: MG.TracePlay = { y: "t", label: "", dna: 1 }, line: MG.TracePlay = { y: "t", label: "" };
+  const count = (p: MG.TracePlay, n: number) => Array.from({ length: n }, (_, i) => MG.traceSoundDue(p, i, i + 1)).filter(Boolean).length;
+  const points = (p: MG.TracePlay) => MG.tracePoints(MG.tracePath(p)).length - 1;
+  assert.equal(MG.traceSoundDue(cut, 3, 3), false); // 멈춰 있으면 나지 않는다
+  assert.equal(MG.traceSoundDue(cut, 5, 13), true); // 한 번에 여러 점을 지나도 한 번만
+  assert.ok(count(cut, points(cut)) >= 6 && count(cut, points(cut)) <= 12, "싹둑은 한 번 자르는 동안 6~12번");
+  assert.ok(count(line, points(line)) > count(cut, points(cut)), "사각은 더 촘촘하게");
+});
+
+test("효과음: 미니게임 소리는 짧고 크기 맞춤 값이 있다", () => {
+  for (const n of ["snip", "draw", "whoosh", "up", "down", "right", "wrong", "put"] as const) {
+    const fake = fakeDevice();
+    schedule(fake.device, n, 0);
+    assert.ok(fake.end() > 0.03 && fake.end() <= 0.45, `${n}: ${fake.end()}초`);
+    assert.ok((LEVEL[n] ?? 0) > 0.1 && LEVEL[n]! <= 3.5, `${n}: 크기 맞춤 값`);
+  }
 });
 

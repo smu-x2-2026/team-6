@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState, type PointerEvent } from "react";
 import { shuffle } from "@/lib/game";
-import { dropScore, MINI_RULES, type DropPlay } from "@/lib/minigame";
+import { dropScore, dropSound, MINI_RULES, PIECE_SOUND, type DropPlay } from "@/lib/minigame";
+import { play as playSound } from "../sound";
 import RoundFrame, { capture } from "./RoundFrame";
 import { useRound } from "./useRound";
 
@@ -16,6 +17,7 @@ export default function Drop({ play, hint, onEnd }: { play: DropPlay; hint?: str
 
   const put = (name: string) => {
     if (ended.current) return;
+    playSound(dropSound(true, name === play.opt[0])); // 칸에 놓았을 때: 맞으면 '딩동', 틀리면 '뿌뿌'
     if (name === play.opt[0]) {
       result.current.ok = true;
       finish();
@@ -28,6 +30,7 @@ export default function Drop({ play, hint, onEnd }: { play: DropPlay; hint?: str
     if (!drag) return;
     const r = slot.current!.getBoundingClientRect();
     if (e.clientX > r.left - 20 && e.clientX < r.right + 20 && e.clientY > r.top - 20 && e.clientY < r.bottom + 20) put(drag.name);
+    else if (!ended.current) playSound(dropSound(false, false)); // 칸 밖에 내려놓으면 '톡'
     setDrag(null);
   };
   return (
@@ -39,7 +42,7 @@ export default function Drop({ play, hint, onEnd }: { play: DropPlay; hint?: str
           <button
             key={name} className="btn n-btn piece" disabled={wrong.includes(name)}
             style={drag?.name === name ? { transform: `translate(${drag.dx}px,${drag.dy}px)` } : undefined}
-            onPointerDown={(e) => { e.preventDefault(); capture(e.currentTarget, e.pointerId); setDrag({ name, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }); }}
+            onPointerDown={(e) => { e.preventDefault(); capture(e.currentTarget, e.pointerId); playSound(PIECE_SOUND); setDrag({ name, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }); }}
             onPointerMove={(e) => { if (drag?.name === name) setDrag({ ...drag, dx: e.clientX - drag.x, dy: e.clientY - drag.y }); }}
             onPointerUp={up} onPointerCancel={() => setDrag(null)}
             onClick={(e) => { if (e.detail === 0) put(name); }}

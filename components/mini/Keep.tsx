@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { keepScore, MINI_RULES, type KeepPlay } from "@/lib/minigame";
+import { keepScore, keepSound, MINI_RULES, type KeepPlay } from "@/lib/minigame";
+import { play as playSound } from "../sound";
 import RoundFrame, { capture } from "./RoundFrame";
 import { useRound } from "./useRound";
 
@@ -26,7 +27,11 @@ export default function Keep({ play: c, onEnd }: { play: KeepPlay; onEnd: (score
     } else if (s.jump < 1.5) setWarn(false);
     if (!s.held) set(s.v + d);
   });
-  const nudge = (d: number) => { if (!ended.current) set(state.current.v + d * span * MINI_RULES.keepNudge); };
+  const nudge = (d: number) => {
+    if (ended.current) return;
+    playSound(keepSound(d)); // 누를 때마다: 올리면 '띡', 내리면 '뚝'
+    set(state.current.v + d * span * MINI_RULES.keepNudge);
+  };
   const press = useRef(nudge);
   useEffect(() => { press.current = nudge; });
   useEffect(() => {

@@ -1,5 +1,8 @@
 // 홍보 영상의 장면 시각(초), 글, 색. 고칠 때는 이 파일만 본다.
-export const W = 1920, H = 1080, FPS = 30, BEAT = 0.6, END = 30, MUSIC_END = 28.8; // 배경음은 1분에 100박, 한 마디 2.4초
+export const W = 1920, H = 1080, FPS = 30, LENGTH = 30; // 완성된 영상의 길이(초)
+/** 영상 전체를 느리게 하는 정도. 아래의 시각은 모두 게임 배경음의 박자(한 박 0.6초, 한 마디 2.4초)로 적고, 영상에서는 SLOW를 곱한 만큼 늦어진다. 2.4초짜리 장면이 2.6초가 된다 */
+export const SLOW = 2.6 / 2.4;
+export const BEAT = 0.6, END = LENGTH / SLOW, MUSIC_END = 26.4;
 export const COLOR = { ink: "#22314D", paper: "#F7F9EE", grid: "#E2ECDD", white: "#FFFEF7", go: "#1F8A5F", agar: "#F6D36F", red: "#D9412E" };
 /** 주인공. 처음부터 끝까지 같은 친구가 나온다 */
 export const HERO = "bsub";
@@ -29,9 +32,9 @@ export const SCENES = [
   { id: "retry", from: 16.8, to: 19.2, sound: [[0, "clear"], [0.9, "cheer"]], text: ["다시 도전!", "이번엔 S등급"], pick: ["Caspofungin"] },
   { id: "real", from: 19.2, to: 21.6, sound: [[0.4, "put"], [0.6, "put"], [0.8, "put"], [1, "put"]], text: ["빵도 약도 이 친구들 덕분!"], made: [["yeast", "bread", "빵"], ["bsub", "cheong", "청국장"], ["pen", "vial-pen", "페니실린"], ["ecoli", "vial-ins", "인슐린"]] },
   { id: "decor", from: 21.6, to: 24, sound: [[0, "pick"], [0.6, "pick"], [1.2, "pick"], [1.8, "pick"]], text: ["모으고", "꾸미고"], looks: [["rubber", "beach"], ["lab", "sunny"], ["mitten", "snow"], ["santa", "cherry"]] },
-  { id: "end", from: 24, to: 30, sound: [[0.6, "right"], [2.4, "pick"], [3.6, "pick"]], text: ["내 첫 친구는 누구일까?", "지금 분양받기", "colony-pet.vercel.app", "설치도 로그인도 없이 무료", "경고! 현실에서 따라하지 마세요"] },
+  { id: "end", from: 24, to: END, sound: [[0.6, "right"], [2.4, "pick"]], text: ["내 첫 친구는 누구일까?", "지금 분양받기", "colony-pet.vercel.app", "설치도 로그인도 없이 무료", "경고! 현실에서 따라하지 마세요"] },
 ];
 /** 대표 그림을 뽑을 시각 */
-export const STILLS = [1.8, 4.2, 6.8, 9.2, 11.4, 13.8, 16.2, 18.6, 21, 23.4, 28.8];
+export const STILLS = [1.8, 4.2, 6.8, 9.2, 11.4, 13.8, 16.2, 18.6, 21, 23.4, 27.2];
 /** 네모 도트로 화면을 덮으며 바뀌는 시각. 나머지는 바로 이어진다 */
 export const WIPES = [4.8, 9.6, 19.2, 21.6, 24];

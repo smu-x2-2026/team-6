@@ -36,9 +36,10 @@ ___(누구)의 ___ 문제를 ___로 푼다
 
 ### 소개(랜딩) 페이지
 
-<img src="docs/screens/12-intro.jpg" width="560" alt="소개 페이지">
+[<img src="docs/screens/12-intro.jpg" width="560" alt="소개 페이지 열기">](http://localhost:3000/intro)
 
-- 게임을 실행한 뒤 `http://localhost:3000/intro`에서 봅니다. 소개, 미리보기, 사용설명서 탭이 있습니다.
+- 그림을 누르면 소개 페이지(`http://localhost:3000/intro`)가 열립니다. **내 컴퓨터에서 게임을 켜 둔 상태(`npm run dev`)에서만 열립니다.** 배포하지 않았기 때문입니다.
+- 소개, 미리보기, 사용설명서 탭이 있습니다.
 - 코드: [`app/intro/page.tsx`](app/intro/page.tsx), [`components/landing/Landing.tsx`](components/landing/Landing.tsx), 글: [`data/landing.json`](data/landing.json)
 - 처음 만든 시안 3개: [`docs/4-ui/mockups/landing.html`](docs/4-ui/mockups/landing.html) (내려받아 열면 그림까지 나옵니다)
 

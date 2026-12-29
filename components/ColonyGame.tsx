@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as G from "@/lib/game";
 import type { Challenge as Task } from "@/lib/challenge";
+import { resultSound, soundFor } from "@/lib/sound";
 import { addRecord, finishChallenge, loadCustom } from "@/lib/storage";
 import Challenge from "./Challenge";
 import Dex from "./Dex";
@@ -12,6 +13,7 @@ import MiniGame from "./mini/MiniGame";
 import Note from "./Note";
 import Play from "./Play";
 import Smear from "./Smear";
+import { play, unlock } from "./sound";
 import WrongNote from "./WrongNote";
 import { spriteNames } from "./Sprite";
 
@@ -33,6 +35,8 @@ export default function ColonyGame() {
     const before = current.current;
     if (!before) return;
     const after = change(before);
+    const sound = soundFor(before, after); // 밥을 먹었을 때, 침입자를 없앴을 때
+    if (sound) play(sound);
     if (!G.isOver(before) && G.isOver(after)) { // 한 판이 끝나는 순간 한 번만 저장
       addRecord(after);
       setWon(finishChallenge(after));
@@ -61,6 +65,19 @@ export default function ColonyGame() {
     }, 1000);
     return () => clearInterval(t);
   }, [paused, act]);
+
+  // 결과 화면이 보이는 순간 한 번: A등급 이상은 환호, 그 아래는 야유
+  const ended = game !== null && overlay === null && G.isOver(game);
+  useEffect(() => {
+    const sound = ended && current.current ? resultSound(current.current) : null;
+    if (sound) play(sound);
+  }, [ended]);
+  // 브라우저가 소리를 허락하도록 첫 누름에 준비해 둔다
+  useEffect(() => {
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => { window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
+  }, []);
 
   const closeOverlay = useCallback(() => setOverlay(null), []);
   const closeNote = useCallback(() => setNote(false), []);

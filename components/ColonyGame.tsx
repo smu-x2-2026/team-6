@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as G from "@/lib/game";
 import type { Challenge as Task } from "@/lib/challenge";
-import { resultSound, soundFor } from "@/lib/sound";
+import { INCUBATE_SOUND, resultSound, soundFor } from "@/lib/sound";
 import { addRecord, finishChallenge, loadCustom } from "@/lib/storage";
 import Challenge from "./Challenge";
 import Dex from "./Dex";
@@ -88,6 +88,7 @@ export default function ColonyGame() {
     const g = current.current;
     if (!g) return;
     setOverlay({ at: "incubate", next: g.day + 1 });
+    play(INCUBATE_SOUND); // 배양기가 덜덜 떨리는 소리
     act((x) => G.nextDay(x, Math.random, flip ?? x.flip));
   }, [act]);
 

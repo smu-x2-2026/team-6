@@ -3,6 +3,8 @@ import type { Sound } from "@/lib/sound";
 
 type Ctx = BaseAudioContext;
 const VOLUME = 0.3;
+/** 덜덜 소리의 길이(초). 배양기 화면(2.5초)보다 조금 짧게 끝난다 */
+export const RATTLE_SECONDS = 2.3;
 
 /** 한 음: 주파수 from에서 to로 미끄러지며 dur초 동안 난다 */
 function tone(c: Ctx, out: AudioNode, type: OscillatorType, from: number, to: number, at: number, dur: number, vol: number) {
@@ -87,6 +89,39 @@ const RECIPES: Record<Sound, (c: Ctx, out: AudioNode, t: number) => void> = {
       wob.stop(t + d + 1.65);
     });
     noise(c, out, "bandpass", 320, 1.2, t, [[0.2, 0.35], [1.0, 0.3], [1.8, 0]]);
+  },
+  // 배양기: 낮게 웅웅거리면서 '덜덜덜' 떨리는 소리
+  rattle(c, out, t) {
+    const dur = RATTLE_SECONDS, rate = 11; // 1초에 11번 떨린다
+    const body = c.createGain(); // 전체 크기: 금방 커졌다가 끝에서 잦아든다
+    body.gain.setValueAtTime(0.0001, t);
+    body.gain.exponentialRampToValueAtTime(1, t + 0.15);
+    body.gain.setValueAtTime(1, t + dur - 0.4);
+    body.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    body.connect(out);
+    const low = c.createBiquadFilter(), shake = c.createGain();
+    low.type = "lowpass";
+    low.frequency.value = 420;
+    low.Q.value = 1;
+    shake.gain.value = 0.5;
+    const wob = c.createOscillator(), depth = c.createGain(); // 떨림: 웅웅 소리의 크기가 빠르게 오르내린다
+    wob.type = "square";
+    wob.frequency.value = rate;
+    depth.gain.value = 0.42;
+    wob.connect(depth).connect(shake.gain);
+    low.connect(shake).connect(body);
+    const hums: [number, OscillatorType, number][] = [[72, "sawtooth", 0.6], [109, "triangle", 0.4]];
+    const oscs = hums.map(([f, type, vol]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.value = f;
+      g.gain.value = vol;
+      o.connect(g).connect(low);
+      return o;
+    });
+    [wob, ...oscs].forEach((o) => { o.start(t); o.stop(t + dur + 0.02); });
+    // 떨릴 때마다 안에서 '덜' 하고 부딪히는 소리
+    for (let i = 0; i < Math.floor((dur - 0.1) * rate); i++) noise(c, body, "bandpass", 650 + (i % 3) * 170, 2.5, t + i / rate + (i % 2) * 0.012, [[0.004, 0.55], [0.04, 0]]);
   },
 };
 

@@ -6,6 +6,7 @@ import Pips from "./Pips";
 import QuitButton from "./QuitButton";
 import Scene from "./Scene";
 import { Icon, Sprite } from "./Sprite";
+import ShareButton from "./ShareButton";
 
 interface Props {
   game: Game;
@@ -101,7 +102,8 @@ function Result(p: Props) {
           </a>
         ) : <p className="nd">내가 만든 상상의 미생물이에요.</p>}
         <button className="btn n-go cta" onClick={p.onAgain}>새로 분양받기</button>
-        <div className="grid2">
+        <div className="grid3">
+          <ShareButton game={g} />
           <button className="btn n-btn" onClick={p.onDex}><Icon name="book" /> 도감 보기</button>
           <button className="btn n-btn" onClick={p.onHome}>처음 화면</button>
         </div>

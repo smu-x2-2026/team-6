@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -H localhost",
     "lint": "eslint",
-    "test": "node --test \"tests/*.test.ts\""
+    "test": "node --test \"tests/*.test.ts\"",
+    "html": "next build && node scripts/make-html.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

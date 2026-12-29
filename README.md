@@ -26,10 +26,27 @@ ___(누구)의 ___ 문제를 ___로 푼다
 |:---:|:---:|
 | <img src="docs/screens/10-minigame.jpg" width="280" alt="미니게임"> | <img src="docs/screens/11-maker.jpg" width="280" alt="미생물 만들기"> |
 
+### 시연 영상 (55초)
+
+[<img src="docs/screens/13-demo-video.jpg" width="560" alt="시연 영상 보기">](https://youtu.be/RZKYMykcjG4)
+
+- 유튜브(일부 공개): https://youtu.be/RZKYMykcjG4
+- 영상 파일과 만드는 방법: [`docs/demo/`](docs/demo/)
+- 밥 먹는 소리, 침입자 제거 소리, 환호 소리는 게임 안의 효과음입니다. 배경음은 영상용으로 따로 넣었습니다.
+
+### 소개(랜딩) 페이지
+
+<img src="docs/screens/12-intro.jpg" width="560" alt="소개 페이지">
+
+- 게임을 실행한 뒤 `http://localhost:3000/intro`에서 봅니다. 소개, 미리보기, 사용설명서 탭이 있습니다.
+- 코드: [`app/intro/page.tsx`](app/intro/page.tsx), [`components/landing/Landing.tsx`](components/landing/Landing.tsx), 글: [`data/landing.json`](data/landing.json)
+- 처음 만든 시안 3개: [`docs/4-ui/mockups/landing.html`](docs/4-ui/mockups/landing.html) (내려받아 열면 그림까지 나옵니다)
+
 ### 게임 파일
 
-- 내려받기: [`docs/game/colony-pet-game.zip`](docs/game/colony-pet-game.zip) (2026-12-28 기준, `feat/microbe-meet` 브랜치의 코드 그대로)
-- 실행: 압축을 풀고 그 폴더에서 `npm install` → `npm run dev` → 브라우저에서 `http://localhost:3000`
+- **바로 하기:** [`docs/game/colony-pet.html`](docs/game/colony-pet.html)을 내려받아 열면 됩니다. 서버나 인터넷이 필요 없습니다. (소개 페이지는 이 파일에 없습니다)
+- **코드로 실행:** 이 저장소를 받아 `npm install` → `npm run dev` → 브라우저에서 `http://localhost:3000`
+- 예전 묶음: [`docs/game/colony-pet-game.zip`](docs/game/colony-pet-game.zip) (2026-12-28, 소개 페이지가 들어가기 전의 코드)
 - 배포하지 않고 내 컴퓨터에서만 돌립니다. 기록은 브라우저에만 저장됩니다.
 
 ## 조원과 역할

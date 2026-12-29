@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { MEDIA, RULES, type Medium } from "@/lib/game";
+import { MicrobeSprite } from "./MicrobeSprite";
 import Pips from "./Pips";
 import QuitButton from "./QuitButton";
 import { Sprite, spriteSize } from "./Sprite";
@@ -45,7 +46,7 @@ export function FlipQuestion({ me, medium, onAnswer, onQuit }: { me: string; med
         <p className="dimh" id="fq" ref={title} tabIndex={-1}>배지를 뒤집을까요?</p>
         <div className="incbox" style={{ width: w, height: h }}>
           <div id="flipper" className={step === "turning" ? "f1" : step === "turned" ? "f2" : ""}>
-            {step === "turned" ? <Sprite name={`dish-${medium}-inv`} x={w / 2} y={h / 2} /> : <><Sprite name={`dish-${medium}`} x={w / 2} y={h / 2} /><Sprite name={`${me}-s`} x={w / 2} y={h / 2} /></>}
+            {step === "turned" ? <Sprite name={`dish-${medium}-inv`} x={w / 2} y={h / 2} /> : <><Sprite name={`dish-${medium}`} x={w / 2} y={h / 2} /><MicrobeSprite id={me} kind="small" x={w / 2} y={h / 2} /></>}
           </div>
         </div>
         <p className="dimp" aria-live="polite">{step === "no" ? "그대로 넣었어요." : step === "turned" ? "뒤집어서 넣었어요." : "배양기에 넣기 전에 골라 주세요."}</p>

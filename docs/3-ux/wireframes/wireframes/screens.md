@@ -11,4 +11,4 @@
 | 7 | 결과 | 점수와 등급 확인, 다시 하기 | `components/Play.tsx` |
 | 8 | 도감 | 등록한 미생물과 최근 50판 기록 보기 | `components/Dex.tsx` |
 | 9 | 미니게임 | 5단계를 따라 만들기 | `components/mini/` |
-| 10 | 미생물 만들기(예정) | 캐릭터 조립, 이름·밥·약 적기 | 시안: `docs/4-ui/mockups/microbe-maker.html` |
+| 10 | 미생물 만들기 | 캐릭터 조립, 이름·배지·밥·약 적기, 내 미생물 고치기·지우기 | `components/maker/` |

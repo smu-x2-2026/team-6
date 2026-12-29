@@ -8,7 +8,7 @@
 /* 지금 게임의 도트 화면 스타일 */
 @layer components{
 :root{--ink:#22314D;--paper:#F7F9EE;--grid:#E2ECDD;--white:#FFFEF7;--go:#1F8A5F;--agar:#F6D36F;--red:#D9412E;--redt:#B5301F;
---jua:var(--font-jua),"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--dot:"NeoDunggeunmo","DungGeunMo","Galmuri11","Apple SD Gothic Neo","Malgun Gothic",monospace}
+--jua:var(--font-jua),"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--dot:"NeoDunggeunmo","DungGeunMo","Galmuri11",var(--font-jua),"Apple SD Gothic Neo","Malgun Gothic",monospace}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:16px/24px var(--dot);image-rendering:pixelated;word-break:keep-all;overflow-wrap:anywhere;

@@ -1,5 +1,6 @@
 // 기록은 이 컴퓨터의 브라우저(localStorage)에만 저장한다.
-import { gradeOf, isMicrobe, RULES, type Game, type Invasion } from "./game.ts";
+import { restoreCustom } from "./custom.ts";
+import { gradeOf, isMicrobe, RULES, type Game, type Invasion, type Microbe } from "./game.ts";
 
 export interface GameRecord {
   date: string;
@@ -19,11 +20,12 @@ function load<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
-function save(key: string, value: unknown) {
+function save(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // 저장 공간을 쓸 수 없어도 게임은 계속한다
+    return false; // 저장 공간을 쓸 수 없어도 게임은 계속한다
   }
 }
 
@@ -43,3 +45,6 @@ export function saveMiniBest(id: string, score: number) {
   const best = loadMiniBest();
   if (best[id] === undefined || score > best[id]) save("colonyMini", { ...best, [id]: score });
 }
+
+export const loadCustom = (): Microbe[] => restoreCustom(load<unknown>("colonyMicrobes", []));
+export const saveCustom = (list: Microbe[]) => save("colonyMicrobes", list);

@@ -6,7 +6,7 @@ import RoundFrame, { capture } from "./RoundFrame";
 import { useRound } from "./useRound";
 
 /** 알맞은 조각을 끌어다 놓기 */
-export default function Drop({ play, onEnd }: { play: DropPlay; onEnd: (score: number) => void }) {
+export default function Drop({ play, hint, onEnd }: { play: DropPlay; hint?: string; onEnd: (score: number) => void }) {
   const [pieces] = useState(() => shuffle(play.opt, Math.random));
   const [wrong, setWrong] = useState<string[]>([]);
   const [drag, setDrag] = useState<{ name: string; x: number; y: number; dx: number; dy: number } | null>(null);
@@ -32,6 +32,7 @@ export default function Drop({ play, onEnd }: { play: DropPlay; onEnd: (score: n
   };
   return (
     <RoundFrame left={left} how={`${play.q} (끌어다 놓기)`}>
+      {hint && <p className="qh"><b>뜻</b>{hint}</p>}
       <div className="slot" ref={slot}>{wrong.length ? "맞지 않아요" : "여기에 놓기"}</div>
       <div className="grid2">
         {pieces.map((name) => (

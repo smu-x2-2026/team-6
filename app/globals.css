@@ -270,6 +270,11 @@ body{background:#D7ECE2;display:flex;align-items:center;justify-content:center;p
 .hint{color:#3F4F5C}
 .holdb{touch-action:none;user-select:none;-webkit-user-select:none}
 .fb{text-align:center;padding:6px}
+/* 고르기 문제: 풀기 전 뜻풀이(.qh)와 푼 뒤 정답 설명(.why) */
+.qh{display:flex;gap:6px;line-height:21px;margin-bottom:9px}
+.qh b{flex:none;align-self:flex-start;font:400 15px/21px var(--jua);background:#2F456E;color:#fff;padding:0 6px}
+.why{padding:0 6px;line-height:21px}
+.why b{display:block;font:400 17px/24px var(--jua)}
 .grow{transform-origin:50% 100%}
 .ml{list-style:none;margin:0;padding:3px 6px}
 .ml li{display:flex;justify-content:space-between;gap:9px;line-height:27px}

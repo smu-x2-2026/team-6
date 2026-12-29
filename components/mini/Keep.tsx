@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { keepScore, keepSound, MINI_RULES, type KeepPlay } from "@/lib/minigame";
+import { keepInside, keepResult, keepSound, keepStart, keepTick, MINI_RULES, type KeepPlay } from "@/lib/minigame";
 import { play as playSound } from "../sound";
 import RoundFrame, { capture } from "./RoundFrame";
 import { useRound } from "./useRound";
@@ -8,16 +8,15 @@ import { useRound } from "./useRound";
 /** 방향키로 알맞은 범위 지키기. 꾹 누르기는 인정하지 않고, 터치 기기에만 화살표 버튼을 보여 준다 */
 export default function Keep({ play: c, onEnd }: { play: KeepPlay; onEnd: (score: number) => void }) {
   const span = c.max - c.min;
-  const state = useRef({ v: c.v, inside: 0, all: 0, jump: 2.2, held: false });
+  const state = useRef({ v: c.v, record: keepStart(), jump: 2.2, held: false });
   const bar = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState(c.v);
   const [warn, setWarn] = useState(false);
   const set = (x: number) => { state.current.v = Math.max(c.min, Math.min(c.max, x)); setValue(state.current.v); };
 
-  const { left, ended } = useRound(MINI_RULES.seconds.k, () => keepScore(state.current.inside, state.current.all), onEnd, (dt) => {
+  const { left, ended } = useRound(MINI_RULES.seconds.k, () => keepResult(state.current.record), onEnd, (dt) => {
     const s = state.current;
-    s.all += dt;
-    if (s.v >= c.lo && s.v <= c.hi) s.inside += dt;
+    s.record = keepTick(s.record, keepInside(c, s.v), dt);
     s.jump -= dt;
     let d = c.drift * dt;
     if (s.jump < 0) {
@@ -59,7 +58,7 @@ export default function Keep({ play: c, onEnd }: { play: KeepPlay; onEnd: (score
         <i className="z" style={{ bottom: `${pc(c.lo)}%`, height: `${pc(c.hi) - pc(c.lo)}%` }} />
         <i className="h" style={{ bottom: `${pc(value)}%` }} />
       </div>
-      <p className={`hint ${warn ? "warnt" : ""}`} aria-live="off">{value.toFixed(span < 20 ? 1 : 0)}{c.u}</p>
+      <p className={`hint ${warn ? "warnt" : ""}`} aria-live="off">{value.toFixed(span < 20 ? 1 : 0)}{c.u}{keepInside(c, value) ? " · 범위 안" : ""}</p>
       <div className="grid2 touchkeys">
         <button className="btn n-btn" aria-label="올리기" onPointerDown={() => nudge(1)}>▲</button>
         <button className="btn n-btn" aria-label="내리기" onPointerDown={() => nudge(-1)}>▼</button>

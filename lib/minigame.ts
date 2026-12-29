@@ -58,6 +58,22 @@ export const dropScore = (ok: boolean, wrong: number) => (ok ? 100 - wrong * MIN
 export const rubScore = (n: number, total: number, bad: number) => (n / total) * 100 - bad * MINI_RULES.rubWrong;
 export const keepScore = (inside: number, all: number) => (all ? (inside / all / MINI_RULES.keepTarget) * 100 : 0);
 
+/** 방향키로 지키기의 기록. inside = 초록 칸에 있던 시간, since = 처음 초록 칸에 들어간 뒤로 흐른 시간 */
+export interface KeepState { inside: number; since: number; entered: boolean }
+export const keepStart = (): KeepState => ({ inside: 0, since: 0, entered: false });
+/** 막대가 초록 칸에 걸쳐 있으면 안에 있는 것으로 본다. keepEdge는 화면에 보이는 막대 두께의 절반이다 */
+export function keepInside(p: KeepPlay, v: number): boolean {
+  const edge = (p.max - p.min) * MINI_RULES.keepEdge;
+  return v >= p.lo - edge && v <= p.hi + edge;
+}
+/** dt초가 지났을 때의 기록. 막대를 초록 칸까지 옮기는 동안은 세지 않고, 처음 들어간 뒤부터 센다 */
+export function keepTick(s: KeepState, inside: boolean, dt: number): KeepState {
+  const entered = s.entered || inside;
+  return { entered, inside: s.inside + (inside ? dt : 0), since: s.since + (entered ? dt : 0) };
+}
+/** 점수: 들어간 뒤로 초록 칸에 있던 비율. 끝나기 직전에 잠깐 들어간 것으로 만점이 되지 않게 keepMinTime초보다 짧게는 재지 않는다 */
+export const keepResult = (s: KeepState) => keepScore(s.inside, s.entered ? Math.max(s.since, MINI_RULES.keepMinTime) : 0);
+
 /* ---- 미니게임에서 어느 때 어느 소리가 나는지. 소리를 만드는 일은 components/sound.ts가 한다 ---- */
 /** 선 따라 긋기: 자르는 단계는 '싹둑', 나머지는 연필 긋는 '사각' */
 export const traceSound = (p: TracePlay): Sound => (p.dna ? "snip" : "draw");

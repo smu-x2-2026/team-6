@@ -1,7 +1,7 @@
-// 시각 t(초)를 넣으면 늘 같은 그림이 나온다. 도트는 정수배로만 키운다.
+// 시각을 넣으면 늘 같은 그림이 나온다. 도트는 정수배로만 키운다.
 import { DECOR, dressHand, drawHat, paintWall, shadowOf } from "/lib/decor.ts";
 import SIZES from "/data/sprites.json" with { type: "json" };
-import { BEAT, COLOR as C, END, FPS, FRIENDS, H, HERO, SCENES, STILLS, W, WIPES, WORDS } from "./plan.js";
+import { BEAT, COLOR as C, FPS, FRIENDS, H, HERO, LENGTH, SCENES, SLOW, STILLS, W, WIPES, WORDS } from "./plan.js";
 
 const main = document.getElementById("c").getContext("2d");
 const JUA = "Jua", DOT = "NeoDunggeunmo", img = {};
@@ -215,7 +215,7 @@ const DRAW = {
     dots(5, (g, w, h) => {
       paper(g, w, h);
       s.made.forEach(([id, thing], k) => {
-        const x = at(k), on = 0.2 + k * 0.2, blot = FRIENDS.find(([f]) => f === id)[2], up = come(l, on, 60), land = clamp((l - on) / 0.2);
+        const x = at(k), on = 0.2 + k * 0.2, blot = FRIENDS.find(([f]) => f === id)[2], up = come(l, on, 12), land = clamp((l - on) / 0.2);
         if (up === null) return;
         mid(g, `blot-${blot}`, x, 76); foot(g, `${id}-happy`, x, 100 + up + (l > 1.6 ? hop(t, 3, (k % 2) / 2) : 0));
         foot(g, thing, x, 164 - Math.round((1 - land * land) * 24));
@@ -243,14 +243,14 @@ const DRAW = {
       paper(g, w, h); let x = (w - FRIENDS.reduce((a, [id]) => a + img[`${id}-happy`].width, 0) - 7 * 10) / 2;
       FRIENDS.forEach(([id], k) => {
         const i = img[`${id}-happy`], up = come(l, 0.2 + k * 0.08, 90);
-        if (up !== null) foot(g, `${id}-happy`, x + i.width / 2, 236 + up + (l > 1.2 && l < 4.8 ? hop(t, 5, k / 8) : 0));
+        if (up !== null) foot(g, `${id}-happy`, x + i.width / 2, 236 + up + (l > 1.2 && l < 2.4 ? hop(t, 5, k / 8) : 0));
         x += i.width + 10;
       });
       g.fillStyle = C.paper; g.fillRect(0, 238, w, 32); g.fillStyle = C.grid; // 친구들은 바닥 아래에서 올라온다
       for (let gx = 3; gx < w; gx += 8) g.fillRect(gx, 238, 1, 32);
       for (let gy = 243; gy < h; gy += 8) g.fillRect(0, gy, w, 1);
     });
-    const press = [2.4, 3.6].some((x) => l >= x && l < x + 0.15) ? 12 : 0;
+    const press = l >= 2.4 && l < 2.55 ? 12 : 0; // 음악이 끝맺을 때 버튼이 눌린다
     popText(s.text[0], W / 2, 136, 136, l, 0.05, { align: "center", drop: 8 });
     shift(0, l < 0.6 ? null : px(come(l, 0.6, 12), 6) + press, () => { plate(3, 540, 238, 840, 168); text(s.text[1], W / 2, 316, 100, { align: "center", color: "#fff" }); });
     popText(s.text[2], W / 2, 486, 104, l, 0.9, { align: "center" });
@@ -267,7 +267,9 @@ function wipe(t) {
 }
 const walls = {}, wall = (id, w, h) => (walls[id] ??= toCanvas(paintWall(id, w, h)));
 
-export function frame(t) {
+/** 영상의 sec초에 나오는 그림 */
+export function frame(sec) {
+  const t = sec / SLOW;
   const s = SCENES.findLast((x) => t >= x.from) ?? SCENES[0];
   main.clearRect(0, 0, W, H); DRAW[s.id](s, t - s.from, t); wipe(t);
 }
@@ -285,16 +287,16 @@ export async function storyboard() {
   const sheet = canvas(1920, 60 + Math.ceil(STILLS.length / 2) * 588), g = sheet.getContext("2d"), out = [];
   g.fillStyle = C.ink; g.fillRect(0, 0, sheet.width, sheet.height);
   for (const [k, t] of STILLS.entries()) {
-    frame(t); out.push(await save(`${String(k + 1).padStart(2, "0")}-${SCENES[k].id}`, main.canvas));
+    frame(t * SLOW); out.push(await save(`${String(k + 1).padStart(2, "0")}-${SCENES[k].id}`, main.canvas));
     const x = 30 + (k % 2) * 945, y = 30 + Math.floor(k / 2) * 588;
     g.imageSmoothingQuality = "high"; g.drawImage(main.canvas, x, y + 48, 915, 515);
-    g.fillStyle = "#fff"; g.font = `34px ${JUA}`; g.textBaseline = "middle"; g.fillText(`${k + 1}  ${SCENES[k].from.toFixed(1)}~${SCENES[k].to.toFixed(1)}초`, x, y + 24);
+    g.fillStyle = "#fff"; g.font = `34px ${JUA}`; g.textBaseline = "middle"; g.fillText(`${k + 1}  ${(SCENES[k].from * SLOW).toFixed(1)}~${(SCENES[k].to * SLOW).toFixed(1)}초`, x, y + 24);
   }
   out.push(await save("all", sheet)); return out.join(" ");
 }
 /** 영상에 쓸 그림을 모두 저장한다. 여러 장을 함께 보내되, 그리는 일은 차례대로 한다 */
 export async function film() {
-  const all = Math.round(END * FPS), busy = new Set(); window.promo.done = 0;
+  const all = Math.round(LENGTH * FPS), busy = new Set(); window.promo.done = 0;
   for (let n = 0; n < all; n++) {
     frame(n / FPS + 1e-6);
     const body = await png(main.canvas), job = fetch(`/save/frames/${String(n).padStart(4, "0")}.png`, { method: "POST", body }).then((r) => { if (!r.ok) throw new Error(`${n}번 그림을 저장하지 못했다`); busy.delete(job); window.promo.done++; });

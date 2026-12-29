@@ -29,7 +29,7 @@ music, effect = (np.fromfile(f"{OUT}/{n}.f32", dtype="<f4").astype(float)[:RATE 
 music *= 10 ** ((MUSIC - loud(music)) / 20)
 p = db(blocks(effect)); effect *= 10 ** ((EFFECT - np.percentile(p[p > p.max() - 12], 80)) / 20)
 mix, squeezed = limit(music + effect)
-m = db(blocks(music)); m = m[: int((28.8 - 0.5) / 0.1)]
+m = db(blocks(music)); m = m[: int((28.6 - 0.5) / 0.1)]  # 끝맺는 화음(28.6초) 앞까지
 print(f"배경음 {loud(music):.1f} LUFS, 0.4초마다 재면 {m.min():.1f} ~ {m.max():.1f} (오르내림 {m.max() - m.min():.1f}dB)")
 print(f"효과음이 가장 클 때 {db(blocks(effect)).max():.1f} LUFS, 전체 {loud(mix):.1f} LUFS, 가장 큰 순간 {20 * np.log10(np.abs(mix).max()):.1f}dB, 누른 정도 {20 * np.log10(squeezed):.1f}dB")
 pcm = (np.clip(np.repeat(mix[:, None], 2, 1), -1, 1) * 32767).round().astype("<i2")

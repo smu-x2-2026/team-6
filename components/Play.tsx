@@ -1,4 +1,6 @@
 import { drugsIn, gradeOf, isOver, microbe, RULES, type Game, type Medium } from "@/lib/game";
+import type { Challenge } from "@/lib/challenge";
+import { learned, usageOf } from "@/lib/learn";
 import { fit } from "./fit";
 import Pips from "./Pips";
 import QuitButton from "./QuitButton";
@@ -7,6 +9,7 @@ import { Icon, Sprite } from "./Sprite";
 
 interface Props {
   game: Game;
+  won: Challenge | null;
   onMedium: (m: Medium, keyboard: boolean) => void;
   onFeed: (index: number) => void;
   onDrug: (name: string) => void;
@@ -65,7 +68,7 @@ function Gauge({ game: g }: { game: Game }) {
 }
 
 function Result(p: Props) {
-  const g = p.game, grade = gradeOf(g), me = microbe(g.me), alive = g.hp > 0;
+  const g = p.game, grade = gradeOf(g), me = microbe(g.me), alive = g.hp > 0, use = usageOf(g.me);
   const scale = [["D", "350점 미만"], ["A", "350점 이상"], ["S", "450점 이상"]];
   return (
     <main className="scr two play">
@@ -81,7 +84,17 @@ function Result(p: Props) {
       </div>
       <div className="pane">
         {!alive && <Message game={g} />}
+        {p.won && (
+          <p className="won n-msg" role="status">
+            <Icon name="spark" /><span>오늘의 도전 과제 달성!<small>{p.won.sticker.name} 스티커를 받았어요</small></span>
+          </p>
+        )}
+        <section className="learn n-panel">
+          <h2 className="ask">{g.day > RULES.days ? `${RULES.days}일 동안 알게 된 것` : "이번 판에서 알게 된 것"}</h2>
+          <ol>{learned(g).map((line, i) => <li key={i}><b>{i + 1}</b>{line}</li>)}</ol>
+        </section>
         <div className="push" />
+        {use && <p className="use"><b>쓰이는 곳</b>{use}</p>}
         {me.wiki ? (
           <a className="btn n-blue wiki" href={`https://en.wikipedia.org/wiki/${me.wiki}`} target="_blank" rel="noopener noreferrer">
             <Icon name="lens" /><span>실제 미생물 보러가기<small>{me.name} 위키피디아 (영어)</small></span>

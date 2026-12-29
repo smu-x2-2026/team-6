@@ -1,9 +1,10 @@
 import { MICROBES } from "@/lib/game";
 import { Icon, Sprite } from "./Sprite";
 
-export default function Home({ onStart, onDex, onMaker, onChallenge }: { onStart: (hard: boolean) => void; onDex: () => void; onMaker: () => void; onChallenge: () => void }) {
+export default function Home({ onStart, onDex, onMaker, onChallenge, music, onMusic }: { onStart: (hard: boolean) => void; onDex: () => void; onMaker: () => void; onChallenge: () => void; music: boolean; onMusic: () => void }) {
   return (
-    <main className="scr">
+    <main className="scr home">
+      <button className="btn n-btn musicb" aria-pressed={music} aria-label={music ? "배경음 켜짐. 누르면 꺼요" : "배경음 꺼짐. 누르면 켜요"} onClick={onMusic}>배경음<br />{music ? "켜짐" : "꺼짐"}</button>
       <div className="hello">
         <h1 className="logo">Pet your<br />colony pet!</h1>
         <p>미생물 친구를 분양받아<br />5일 동안 지켜 주세요</p>

@@ -266,7 +266,8 @@ export function schedule(c: Ctx, name: Sound, at = c.currentTime): GainNode {
 }
 
 let ctx: AudioContext | null = null;
-function device(): AudioContext | null {
+/** 소리를 내는 장치. 효과음과 배경음이 함께 쓴다 */
+export function device(): AudioContext | null {
   if (typeof window === "undefined") return null;
   const Make = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Make) return null; // 소리를 못 내는 브라우저에서는 조용히 넘어간다

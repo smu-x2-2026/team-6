@@ -1,5 +1,6 @@
 import { drugsIn, gradeOf, isOver, microbe, RULES, type Game, type Medium } from "@/lib/game";
 import type { Challenge } from "@/lib/challenge";
+import { DECOR, type Kind } from "@/lib/decor";
 import { learned, usageOf } from "@/lib/learn";
 import { fit } from "./fit";
 import Pips from "./Pips";
@@ -11,6 +12,8 @@ import ShareButton from "./ShareButton";
 interface Props {
   game: Game;
   won: Challenge | null;
+  /** 이번 판으로 새로 열린 꾸미기의 이름 */
+  opened: Record<Kind, string[]> | null;
   onMedium: (m: Medium, keyboard: boolean) => void;
   onFeed: (index: number) => void;
   onDrug: (name: string) => void;
@@ -88,6 +91,11 @@ function Result(p: Props) {
         {p.won && (
           <p className="won n-msg" role="status">
             <Icon name="spark" /><span>오늘의 도전 과제 달성!<small>{p.won.sticker.name} 스티커를 받았어요</small></span>
+          </p>
+        )}
+        {p.opened && p.opened.hand.length + p.opened.wall.length > 0 && (
+          <p className="won n-msg" role="status">
+            <Icon name="spark" /><span>{DECOR.text.opened}<small>{[...p.opened.hand.map((n) => `${DECOR.text.openedHand}: ${n}`), ...p.opened.wall.map((n) => `${DECOR.text.openedWall}: ${n}`)].join(" · ")}</small></span>
           </p>
         )}
         <section className="learn n-panel">

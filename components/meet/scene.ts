@@ -2,14 +2,17 @@
 // 화면(React)과 따로 움직이는 애니메이션이라 DOM을 직접 다룬다. 길이 단위는 도트(1칸 = 3px).
 import { GRAB_SOUND, MEET, soundOf } from "@/lib/meet";
 import { play as playSound } from "../sound";
+import { paintWall, shadowOf, type Outfit } from "@/lib/decor";
 import { drawLook, LOOK_H, LOOK_W, type Look } from "@/lib/look";
+import { glovedHand, hatOn, show } from "./paint";
 
 const U = 3;
 const SKIN = "#FBE1D8", SKIN_L = "#FFEFE9", SKIN_S = "#F4C9BD", SKIN_O = "#8B5560";
 
 /** 손에 올릴 친구 하나. a는 평소 그림, b는 슬프거나 집혔을 때 그림. w, h는 그림의 칸 수, unit은 그 한 칸의 크기(px) */
 export interface Friend { id: string; name: string; custom: boolean; a: string; b: string; w: number; h: number; unit: number }
-export interface SceneParts { scene: HTMLElement; big: HTMLImageElement; floor: HTMLCanvasElement; arm: HTMLCanvasElement; fist: HTMLImageElement; air: HTMLCanvasElement }
+/** wall 배경, big 큰 손(장갑 포함), hat 손가락 모자, floor 색소 얼룩, arm 왼팔, fist 왼손, air 방울 같은 효과 */
+export interface SceneParts { scene: HTMLElement; wall: HTMLCanvasElement; big: HTMLCanvasElement; hat: HTMLCanvasElement; floor: HTMLCanvasElement; arm: HTMLCanvasElement; fist: HTMLImageElement; air: HTMLCanvasElement }
 export interface SceneEvents { onSay: (id: string | null) => void; onReady: () => void; onFail: () => void }
 
 type Ctx = CanvasRenderingContext2D;
@@ -87,12 +90,12 @@ function sporeImage(): string {
 }
 
 /** 장면을 시작한다. 돌려주는 함수를 부르면 멈추고 치운다 */
-export function startScene(el: SceneParts, friends: Friend[], events: SceneEvents): () => void {
+export function startScene(el: SceneParts, friends: Friend[], decor: Outfit, events: SceneEvents): () => void {
   const still = matchMedia("(prefers-reduced-motion:reduce)"), wideQuery = matchMedia("(min-width:800px)");
   const floor = el.floor.getContext("2d")!, air = el.air.getContext("2d")!, arm = el.arm.getContext("2d")!;
   const POSE = MEET.pose as Record<PoseName, Pose>;
   const spore = sporeImage();
-  let alive = true, raf = 0, last = 0, filled = 0, run = 0;
+  let alive = true, raf = 0, last = 0, filled = "", run = 0;
   let W = 0, H = 0, X0 = 0, Y0 = 0, wx = 0, wy = 0, maxY = 0;
   let mask: (x: number, y: number) => boolean = () => false;
   let lim = { x0: 0, x1: 0, y0: 0, y1: 0 };
@@ -422,8 +425,8 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
   async function fill() {
     const mine = ++run, name = wideQuery.matches ? "wide" : "tall", V = MEET.view[name];
     const box = el.scene.parentElement!;
-    filled = box.clientWidth;
-    W = Math.max(V.cw, Math.ceil(box.clientWidth / U)); H = Math.max(V.ch, Math.floor(box.clientHeight / U));
+    filled = `${box.clientWidth}x${box.clientHeight}`;
+    W = Math.max(V.cw, Math.ceil(box.clientWidth / U)); H = Math.max(V.ch, Math.ceil(box.clientHeight / U)); // 올림: 배경이 화면 끝까지 덮여서 아래에 모눈이 비치지 않는다
     X0 = Math.round((W - V.cw) / 2); Y0 = H - V.ch;
     wx = V.wx + X0; wy = V.wy + Y0; maxY = V.maxY + Y0;
     el.scene.style.width = `${W * U}px`; el.scene.style.height = `${H * U}px`;
@@ -431,16 +434,28 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
     const pt = POSE.point, pn = POSE.pinch;
     lim = { x0: Math.max(pt.tip[0] + 2, pn.tip[0]), x1: W - Math.max(pn.w - pn.tip[0], pt.w - pt.tip[0] - 2) - 1, y0: Math.max(pt.tip[1] - 1, pn.tip[1] + 1), y1: H - (pt.h - pt.tip[1]) - 1 };
     for (const c of [el.floor, el.air, el.arm]) { c.width = W; c.height = H; }
-    el.big.src = `/hand/big-${name}.png`;
-    el.big.style.left = `${X0 * U}px`; el.big.style.top = `${Y0 * U}px`; el.big.style.width = `${V.cw * U}px`;
+    // 배경: 고른 그림이 장면 전체를 덮는다. 초록 모눈은 화면의 기본 바탕을 그대로 쓴다
+    const paper = paintWall(decor.wall, W, H);
+    el.wall.hidden = !paper;
+    if (paper) show(el.wall, paper);
+    el.scene.style.setProperty("--mshadow", shadowOf(decor.glove));
+    el.big.style.left = `${X0 * U}px`; el.big.style.top = `${Y0 * U}px`; el.big.style.width = `${V.cw * U}px`; el.big.style.height = `${V.ch * U}px`;
+    el.hat.hidden = true;
     Object.assign(L, { dx: 0, dy: 0, mode: "rest", then: null, who: null, pose: "" });
     pose("rest");
     for (const a of actors) { quiet(a); a.el.remove(); }
     actors = []; parts = []; puddles = [];
     paintHand();
-    let read: Awaited<ReturnType<typeof readMask>>;
-    try { read = await readMask(name); } catch { if (alive && mine === run) events.onFail(); return; }
+    let read: Awaited<ReturnType<typeof readMask>>, hand: Awaited<ReturnType<typeof glovedHand>>;
+    try { [read, hand] = await Promise.all([readMask(name), glovedHand(name, decor.glove)]); } catch { if (alive && mine === run) events.onFail(); return; }
     if (!alive || mine !== run) return; // 그사이 화면이 바뀌었거나 닫혔다
+    show(el.big, hand);
+    const hat = hatOn(name, decor.hat);
+    if (hat) {
+      show(el.hat, hat.pic);
+      el.hat.hidden = false;
+      el.hat.style.left = `${(X0 + hat.x) * U}px`; el.hat.style.top = `${(Y0 + hat.y) * U}px`; el.hat.style.width = `${hat.pic.w * U}px`; el.hat.style.height = `${hat.pic.h * U}px`;
+    }
     const x0 = X0, y0 = Y0;
     mask = (x, y) => read(x, y, x0, y0);
     actors = friends.map((f, i) => make(f, V.slots[i % V.slots.length]));
@@ -449,7 +464,7 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
     wake();
   }
   const refill = () => { void fill(); };
-  const onResize = () => { if (el.scene.parentElement!.clientWidth !== filled) refill(); };
+  const onResize = () => { const box = el.scene.parentElement!; if (`${box.clientWidth}x${box.clientHeight}` !== filled) refill(); };
   wideQuery.addEventListener("change", refill);
   addEventListener("resize", onResize);
   refill();

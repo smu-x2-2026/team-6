@@ -2,7 +2,7 @@
 
 > 상명대 청년취업사관학교 X2 「프롬프트엔지니어링」 조별 프로젝트 저장소
 
-**지금 바로 하기 → https://colony-pet.vercel.app** · 소개 페이지 → https://colony-pet.vercel.app/intro · 홍보 영상(30초) → https://youtu.be/blKUD5gLBJM · 시연 영상(55초) → https://youtu.be/RZKYMykcjG4
+**지금 바로 하기 → https://colony-pet.vercel.app** · 소개 페이지 → https://colony-pet.vercel.app/intro · 홍보 영상(30초) → https://youtu.be/blKUD5gLBJM · 시연 영상(55초) → https://youtu.be/RZKYMykcjG4 · 아이폰 앱 시연(1분 27초) → https://youtu.be/2IIM4kNI1BI
 
 ## 한 줄 소개
 실험해 볼 기회가 적은 **중·고등학생**의 "생명공학은 어렵고 멀다"는 문제를, **미생물을 분양받아 5일 동안 돌보는 도트 육성 게임**으로 푼다.
@@ -82,6 +82,15 @@
 - 영상 파일과 만드는 방법: [`docs/demo/`](docs/demo/)
 - 밥 먹는 소리, 침입자 제거 소리, 환호 소리는 게임 안의 효과음입니다. 배경음은 영상용으로 따로 넣었습니다.
 
+### 아이폰 앱 시연 영상 (1분 27초)
+
+[<img src="docs/screens/14-app-demo.jpg" width="560" alt="아이폰 앱 시연 영상 보기">](https://youtu.be/2IIM4kNI1BI)
+
+- 유튜브(일부 공개): https://youtu.be/2IIM4kNI1BI
+- 영상 파일과 만드는 방법: [`docs/app-demo/`](docs/app-demo/)
+- 웹 게임을 Flutter로 감싼 아이폰 앱입니다. 코드와 설치 방법: [`mobile/`](mobile/). 앱 스토어에는 올리지 않았습니다.
+- 맥의 가상 아이폰에서 직접 플레이한 화면입니다.
+
 ### 소개(랜딩) 페이지
 
 [<img src="docs/screens/12-intro.jpg" width="560" alt="소개 페이지 열기">](https://colony-pet.vercel.app/intro)
@@ -102,7 +111,7 @@
 ## 기술과 폴더
 
 - **만든 방식:** Next.js(App Router) · TypeScript · Tailwind CSS. 외부 DB와 로그인, KEY를 쓰지 않습니다. 배포는 Vercel. 고른 이유는 [기술 선택 기록](docs/5-spec/tech-choice.md)에 있습니다.
-- **폴더:** 화면은 `app/`·`components/`, 게임 규칙 계산은 `lib/`, 기준값과 글은 `data/`, 테스트는 `tests/`, 처음 만든 시안은 `prototype/`.
+- **폴더:** 화면은 `app/`·`components/`, 게임 규칙 계산은 `lib/`, 기준값과 글은 `data/`, 아이폰 앱은 `mobile/`, 테스트는 `tests/`, 처음 만든 시안은 `prototype/`.
 - **검사:** `npm test`(규칙·점수·소리·공유 테스트. 예전 게임과 점수가 같은지도 비교), `npm run lint`, `npm run build`.
 - **한 파일로 만들기:** `npm run html` → `dist/colony-pet.html`.
 - **정한 것과 고친 기록:** [`docs/5-spec/spec.md`](docs/5-spec/spec.md), [`docs/5-spec/tasks.md`](docs/5-spec/tasks.md), [`logs/run-log.md`](logs/run-log.md). 작업 규칙은 [`CLAUDE.md`](CLAUDE.md).
@@ -124,6 +133,7 @@
 - 소개 페이지: https://colony-pet.vercel.app/intro
 - 홍보 영상(30초): https://youtu.be/blKUD5gLBJM
 - 시연 영상(55초): https://youtu.be/RZKYMykcjG4
+- 아이폰 앱 시연 영상(1분 27초): https://youtu.be/2IIM4kNI1BI
 - 중간 발표 자료: [`docs/6-present/`](docs/6-present/)
 - 공유 시트 조 탭:
 

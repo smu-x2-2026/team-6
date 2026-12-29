@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import { extname, join, normalize } from "node:path";
 
 const ROOT = join(import.meta.dirname, "../../..");
-const OPEN = ["/public/", "/lib/", "/data/", "/components/", "/docs/promo/"]; // 이 폴더만 보여 준다
+const OPEN = ["/public/", "/lib/", "/data/", "/components/", "/docs/promo/", "/docs/app-demo/"]; // 이 폴더만 보여 준다
 const FONT = process.env.JUA_FONT ?? join(homedir(), "Library/Fonts/BMJUA_ttf.ttf");
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".ts": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ttf": "font/ttf" };
 

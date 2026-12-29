@@ -111,8 +111,11 @@ button.btn:not(:disabled):active,a.btn:active{transform:translateY(3px)}
 .chr p{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:21px}
 .chr b{font:400 19px/24px var(--jua)}
 .chr .gr{padding:0 6px}
-.sta{position:relative;display:block;flex:none;width:108px;height:132px}
-.stk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,108px);gap:6px}
+.sta{position:relative;display:block;flex:none;width:108px}
+/* 좁은 화면은 3칸, 넓은 화면은 6칸. 줄 높이는 그 줄에서 가장 큰 그림에 맞추고 이름은 아래에 맞춘다 */
+.stk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,108px);justify-content:space-between;align-items:end;gap:9px 6px}
+.chtop{display:flex;flex-direction:column;gap:9px}
+.chtop .ch{width:auto}
 .stk li{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:21px}
 .stk b{font:400 15px/21px var(--jua);white-space:nowrap}
 .stk .none{color:#5C696E}
@@ -233,6 +236,9 @@ body{background:#D7ECE2;display:flex;align-items:center;justify-content:center;p
 .scr{min-height:630px;background-color:var(--paper);background-image:linear-gradient(var(--grid) 3px,transparent 3px),linear-gradient(90deg,var(--grid) 3px,transparent 3px);background-size:24px 24px;background-position:-3px -3px}
 .scr.two{width:720px;flex-direction:row;gap:24px}
 .scr.two>.pane{flex:none;width:336px}
+.scr.chs{width:720px}
+.chtop{flex-direction:row;gap:24px}
+.chtop>.pane{flex:none;width:336px}
 .play .tabs{display:none}
 .play .grp{display:block;margin-bottom:9px}
 .play .grp .gh{display:flex}

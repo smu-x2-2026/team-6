@@ -36,19 +36,20 @@ ___(누구)의 ___ 문제를 ___로 푼다
 
 ### 소개(랜딩) 페이지
 
-[<img src="docs/screens/12-intro.jpg" width="560" alt="소개 페이지 열기">](http://localhost:3000/intro)
+[<img src="docs/screens/12-intro.jpg" width="560" alt="소개 페이지 열기">](https://colony-pet.vercel.app/intro)
 
-- 그림을 누르면 소개 페이지(`http://localhost:3000/intro`)가 열립니다. **내 컴퓨터에서 게임을 켜 둔 상태(`npm run dev`)에서만 열립니다.** 배포하지 않았기 때문입니다.
+- 그림을 누르면 소개 페이지(https://colony-pet.vercel.app/intro)가 열립니다.
 - 소개, 미리보기, 사용설명서 탭이 있습니다.
 - 코드: [`app/intro/page.tsx`](app/intro/page.tsx), [`components/landing/Landing.tsx`](components/landing/Landing.tsx), 글: [`data/landing.json`](data/landing.json)
 - 처음 만든 시안 3개: [`docs/4-ui/mockups/landing.html`](docs/4-ui/mockups/landing.html) (내려받아 열면 그림까지 나옵니다)
 
 ### 게임 파일
 
-- **바로 하기:** [`docs/game/colony-pet.html`](docs/game/colony-pet.html)을 내려받아 열면 됩니다. 서버나 인터넷이 필요 없습니다. (소개 페이지는 이 파일에 없습니다)
+- **바로 하기:** https://colony-pet.vercel.app (소개 페이지는 https://colony-pet.vercel.app/intro)
+- **파일로 하기:** [`docs/game/colony-pet.html`](docs/game/colony-pet.html)을 내려받아 열면 됩니다. 서버나 인터넷이 필요 없습니다. (소개 페이지는 이 파일에 없습니다)
 - **코드로 실행:** 이 저장소를 받아 `npm install` → `npm run dev` → 브라우저에서 `http://localhost:3000`
 - 예전 묶음: [`docs/game/colony-pet-game.zip`](docs/game/colony-pet-game.zip) (2026-12-28, 소개 페이지가 들어가기 전의 코드)
-- 배포하지 않고 내 컴퓨터에서만 돌립니다. 기록은 브라우저에만 저장됩니다.
+- Vercel에 배포했습니다(2026-12-29). 기록은 각자의 브라우저에만 저장됩니다. 배포하는 방법은 [`docs/5-spec/spec.md`](docs/5-spec/spec.md)의 "배포"에 있습니다.
 
 ## 조원과 역할
 | GitHub 아이디 | 역할 | 맡은 기능 |
@@ -63,7 +64,7 @@ ___(누구)의 ___ 문제를 ___로 푼다
 
 ## 링크
 - 첫 화면(Day1, AI 앱 빌더):
-- 배포 URL:
+- 배포 URL: https://colony-pet.vercel.app
 - 공유 시트 조 탭:
 
 ## 문서 (날마다 여기에 올립니다)

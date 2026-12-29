@@ -12,6 +12,18 @@
     "kpha": "메탄올을 먹고, 만든 단백질을 밖으로 내보내요."
   },
   "customLine": "반가워서 폴짝 뛰어요!",
+  "_sounds": "누르면 나는 소리. 모션에 맞춘다: swim 슈웅 헤엄, spore 딱 굳는 포자, snap 딱 꺾임, splat 철퍽, wave 퍼지는 물결, bubble 보글보글, spray 치익 뿌림, gulp 꿀꺽, hop 폴짝. 소리 만드는 법은 components/sound.ts에 있다.",
+  "sounds": {
+    "ecoli": "swim",
+    "bsub": "spore",
+    "cglu": "snap",
+    "smar": "splat",
+    "pen": "wave",
+    "yeast": "bubble",
+    "anig": "spray",
+    "kpha": "gulp"
+  },
+  "customSound": "hop",
   "penShy": ["bsub", "cglu"],
   "say": {
     "idle": "친구를 톡 누르거나 손 위에서 끌어 보세요. 왼손이 쓰다듬으면 저마다 다르게 움직여요.",

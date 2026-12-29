@@ -1,5 +1,6 @@
 // 나의 미생물 만나기: 손에 올릴 친구를 정하는 규칙. 기준값과 글은 data/meet.json에 있다.
 import data from "../data/meet.json" with { type: "json" };
+import type { Sound } from "./sound.ts";
 
 export const MEET = data;
 export const MAX_ON_HAND = data.max;
@@ -25,3 +26,5 @@ export function toggle(picks: readonly string[], id: string): { picks: string[];
 }
 /** 누르면 나오는 한 줄 설명 */
 export const lineOf = (id: string): string => (data.lines as Record<string, string>)[id] ?? data.customLine;
+/** 누르면 나는 소리. 미생물마다 다르고, 내가 만든 미생물은 폴짝 소리가 난다 */
+export const soundOf = (id: string): Sound => ((data.sounds as Record<string, string>)[id] ?? data.customSound) as Sound;

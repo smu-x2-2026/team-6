@@ -1,6 +1,7 @@
 // 나의 미생물 만나기의 장면: 큰 손 위의 미생물과, 쓰다듬고 집는 왼손.
 // 화면(React)과 따로 움직이는 애니메이션이라 DOM을 직접 다룬다. 길이 단위는 도트(1칸 = 3px).
-import { MEET } from "@/lib/meet";
+import { MEET, soundOf } from "@/lib/meet";
+import { play as playSound } from "../sound";
 import { drawLook, LOOK_H, LOOK_W, type Look } from "@/lib/look";
 
 const U = 3;
@@ -24,6 +25,7 @@ interface Actor {
   dir: number; vy: number; flip: boolean; lean: number; hit: number; sad: number; drag: boolean;
   m: { t: number; done: Set<number> } | null; act: { k: number; t: number } | null;
   back: [number, number] | null; flee: [number, number, number] | null;
+  hush: (() => void) | null; // 지금 나고 있는 이 친구의 소리를 끄는 함수
 }
 type At = (time: number, run: () => void) => void;
 interface Motion { dur: number; run: (a: Actor, t: number, at: At, dt: number) => void }
@@ -212,7 +214,11 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
     el.fist.style.width = `${POSE[n].w * U}px`;
   }
   const flush = () => { if (L.then) { const f = L.then; L.then = null; f(); } };
+  /** 미생물마다 다른 소리. 같은 친구를 또 누르면 앞의 소리는 끄고 새로 낸다 */
+  const quiet = (a: Actor) => { a.hush?.(); a.hush = null; };
+  const sing = (a: Actor) => { quiet(a); a.hush = playSound(soundOf(a.f.id)); };
   function begin(a: Actor) {
+    sing(a); // 모션이 시작되는 순간에 맞춰 소리가 난다
     a.hit = 0.3; a.act = null; a.m = { t: 0, done: new Set() };
     a.el.classList.add("busy");
     add({ x: a.x, y: a.y - a.h / 2 - 3, life: 0.22, draw: SPARK });
@@ -293,7 +299,7 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
   /** held = 이미 왼손이 집고 있을 때. 아니면 왼손이 먼저 다가가서 쓰다듬은 뒤에 모션이 시작된다 */
   function play(a: Actor, held = false) {
     events.onSay(a.f.id);
-    if (still.matches) { add({ x: a.x, y: a.y - a.h / 2 - 5, life: 1, draw: HEART }); wake(); return; }
+    if (still.matches) { sing(a); add({ x: a.x, y: a.y - a.h / 2 - 5, life: 1, draw: HEART }); wake(); return; }
     if (held) { begin(a); letGo(); return; }
     flush();
     pose("half");
@@ -310,7 +316,7 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
     pic.alt = ""; pic.draggable = false;
     box.append(pic); b.append(shadow, box);
     const w = (f.w * f.unit) / U, h = (f.h * f.unit) / U, [x, y] = onHand(Math.min(slot[0] + X0, W - w / 2 - 2), slot[1] + Y0, h); // 화면 오른쪽 끝에 걸쳐 잘리지 않게
-    const a: Actor = { f, el: b, box, pic, x, y, w, h, nap: rnd(0.5, 4), ox: 0, oy: 0, rot: 0, sx: 1, sy: 1, img: null, shown: "", dir: 1, vy: 0, flip: false, lean: 0, hit: 0, sad: 0, drag: false, m: null, act: null, back: null, flee: null };
+    const a: Actor = { f, el: b, box, pic, x, y, w, h, nap: rnd(0.5, 4), ox: 0, oy: 0, rot: 0, sx: 1, sy: 1, img: null, shown: "", dir: 1, vy: 0, flip: false, lean: 0, hit: 0, sad: 0, drag: false, m: null, act: null, back: null, flee: null, hush: null };
     b.style.width = `${Math.max(48, w * U)}px`; b.style.height = `${Math.max(48, h * U)}px`;
     shadow.style.width = `${Math.round((w * U * 0.55) / 3) * 3}px`;
     let start: number[] | null = null;
@@ -323,7 +329,7 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
       if (!start) return;
       const z = el.scene.getBoundingClientRect().width / W, dx = (e.clientX - start[0]) / z, dy = (e.clientY - start[1]) / z;
       if (!a.drag && Math.hypot(dx, dy) < 2) return;
-      if (!a.drag) { a.drag = true; a.m = null; a.lean = 0; b.classList.remove("busy"); b.classList.add("drag"); events.onSay(f.id); grab(a); wake(); }
+      if (!a.drag) { a.drag = true; a.m = null; quiet(a); a.lean = 0; b.classList.remove("busy"); b.classList.add("drag"); events.onSay(f.id); grab(a); wake(); }
       // 왼손이 화면 안에서 집을 수 있는 곳까지만 끌린다
       const p = POSE.pinch;
       a.lean = start[2] + dx - a.x;
@@ -429,7 +435,7 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
     el.big.style.left = `${X0 * U}px`; el.big.style.top = `${Y0 * U}px`; el.big.style.width = `${V.cw * U}px`;
     Object.assign(L, { dx: 0, dy: 0, mode: "rest", then: null, who: null, pose: "" });
     pose("rest");
-    for (const a of actors) a.el.remove();
+    for (const a of actors) { quiet(a); a.el.remove(); }
     actors = []; parts = []; puddles = [];
     paintHand();
     let read: Awaited<ReturnType<typeof readMask>>;
@@ -453,6 +459,6 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
     if (raf) cancelAnimationFrame(raf);
     wideQuery.removeEventListener("change", refill);
     removeEventListener("resize", onResize);
-    for (const a of actors) a.el.remove();
+    for (const a of actors) { quiet(a); a.el.remove(); }
   };
 }

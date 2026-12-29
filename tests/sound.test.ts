@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as G from "../lib/game.ts";
 import { RATTLE_SECONDS, schedule } from "../components/sound.ts";
-import { INCUBATE_SOUND, resultSound, soundFor } from "../lib/sound.ts";
+import * as M from "../lib/meet.ts";
+import { INCUBATE_SOUND, resultSound, SOUNDS, soundFor } from "../lib/sound.ts";
 
 const never = () => 0.99;
 const start = (): G.Game => ({ ...G.finishSmear(G.newGame(false, () => 0, "ecoli")), flip: true });
@@ -61,9 +62,27 @@ test("효과음: 배양기의 덜덜 소리는 배양기 화면(2.5초) 안에 �
 });
 
 test("효과음: 모든 소리가 오류 없이 만들어진다", () => {
-  for (const name of ["feed", "clear", "cheer", "boo", "rattle"] as const) {
+  for (const name of SOUNDS) {
     const fake = fakeDevice();
     schedule(fake.device, name, 0);
     assert.ok(fake.end() > 0, name);
+  }
+});
+
+test("효과음: 만나기 화면에서는 미생물마다 다른 소리가 난다", () => {
+  const basic = G.MICROBES.map((m) => m.id);
+  const names = basic.map(M.soundOf);
+  assert.equal(new Set(names).size, basic.length, "같은 소리를 쓰는 미생물이 있다");
+  for (const n of names) assert.ok((SOUNDS as readonly string[]).includes(n), `${n}: 만들 줄 모르는 소리`);
+  assert.deepEqual([M.soundOf("smar"), M.soundOf("anig"), M.soundOf("yeast")], ["splat", "spray", "bubble"]); // 철퍽, 스프레이, 보글보글
+  assert.equal(M.soundOf("my-1"), "hop"); // 내가 만든 미생물
+  assert.ok(!names.includes("hop"));
+});
+
+test("효과음: 만나기 소리는 가장 긴 모션(2.8초) 안에 끝난다", () => {
+  for (const id of [...G.MICROBES.map((m) => m.id), "my-1"]) {
+    const fake = fakeDevice();
+    schedule(fake.device, M.soundOf(id), 0);
+    assert.ok(fake.end() > 0.3 && fake.end() <= 2.8, `${id}: ${fake.end()}초`);
   }
 });

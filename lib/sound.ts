@@ -1,7 +1,9 @@
 // 어떤 순간에 어떤 효과음을 낼지 정한다. 소리를 실제로 만드는 일은 components/sound.ts가 한다.
 import { gradeOf, isOver, type Game } from "./game.ts";
 
-export type Sound = "feed" | "clear" | "cheer" | "boo" | "rattle";
+/** 게임에서 나는 모든 소리. 뒤의 아홉 개는 '나의 미생물 만나기'에서 미생물을 누를 때 난다 */
+export const SOUNDS = ["feed", "clear", "cheer", "boo", "rattle", "swim", "spore", "snap", "splat", "wave", "bubble", "spray", "gulp", "hop"] as const;
+export type Sound = (typeof SOUNDS)[number];
 
 /** 배양기 화면이 뜰 때 내는 소리: 배양기가 덜덜 떨리는 소리 */
 export const INCUBATE_SOUND: Sound = "rattle";

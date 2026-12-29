@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CHALLENGES, collected, dayKey, stickerCounts, streak, todays } from "@/lib/challenge";
+import { DECOR, openedAt } from "@/lib/decor";
 import { customMicrobes, MICROBES } from "@/lib/game";
 import { loadCollected, openChallenge } from "@/lib/storage";
 import { Icon, Sprite, spriteSize } from "./Sprite";
@@ -19,6 +20,7 @@ export default function Challenge({ onHome, onStart, onMaker }: { onHome: () => 
   const today = todays(now), done = Boolean(progress.done[dayKey(now)]);
   const counts = stickerCounts(progress);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const wall = done ? openedAt("wall", total) : null; // 오늘 과제로 열린 배경
   const hard = today.id.startsWith("hard");
   const make = today.collect === "custom"; // 미생물을 만들어야 하는 과제는 만들기 화면으로 보낸다
   const go = () => (make ? onMaker() : onStart(hard, friendFor(today.medium)));
@@ -48,7 +50,7 @@ export default function Challenge({ onHome, onStart, onMaker }: { onHome: () => 
           <p className="nd">{at ? "지금까지 모은 것으로 확인해요. 다 모으면 이 화면을 열 때 스티커를 받아요." : "한 판을 끝내면 자동으로 확인해요."} 스티커는 하루에 1개 받아요. 점수와 등급은 그대로예요.</p>
           <div className="push" />
           {done
-            ? <p className="msg n-msg empty">오늘의 도전을 마쳤어요. 내일 새 과제가 나와요.</p>
+            ? <p className="msg n-msg empty">오늘의 도전을 마쳤어요. {wall ? `만나기의 ${DECOR.text.wall} '${wall}'도 열렸어요. ` : ""}내일 새 과제가 나와요.</p>
             : <button className={`btn cta ${hard ? "n-blue" : "n-go"}`} onClick={go}>{make ? "미생물 만들러 가기" : hard ? "하드 모드로 도전하기" : "도전하러 가기"}</button>}
         </div>
       </div>

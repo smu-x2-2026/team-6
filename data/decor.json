@@ -1,0 +1,78 @@
+{
+  "_note": "나의 미생물 만나기의 꾸미기: 큰 손의 스킨(장갑, 손가락 모자, 땀 나는 손, 빨개진 손)과 배경. 그림 파일 없이 코드(lib/decor.ts)로 그린다. 길이 단위는 도트. 레퍼런스는 docs/4-ui의 gloves_*.jpg, wallpaper_*.jpg와 사용자가 준 산타 모자·실험 장갑·배경 사진이고, 따라 그리지 않고 주제만 가져와 새로 그렸다.",
+  "text": {
+    "button": "꾸미기",
+    "title": "손과 배경 꾸미기",
+    "guide": "손과 배경을 하나씩 골라요. 고른 것은 이 기기에 저장돼요.",
+    "hand": "손",
+    "wall": "배경",
+    "handHint": "도감에 한 종을 등록할 때마다 하나씩 열려요.",
+    "wallHint": "도전 과제를 하나 끝낼 때마다 하나씩 열려요.",
+    "locked": "잠김",
+    "handNeed": "도감 {n}종",
+    "wallNeed": "과제 {n}번",
+    "handTip": "{name}: 도감에 {n}종을 등록하면 열려요. 지금은 {have}종이에요.",
+    "wallTip": "{name}: 도전 과제를 {n}번 끝내면 열려요. 지금은 {have}번이에요.",
+    "opened": "새 꾸미기가 열렸어요!",
+    "openedHand": "손",
+    "openedWall": "배경",
+    "done": "다 꾸몄어요"
+  },
+  "default": {
+    "hand": "bare",
+    "wall": "grid"
+  },
+  "_hand": "큰 손 그림(public/hand/big-*.png)에 쓰인 색과, 화면 모양마다의 자리. cuff는 장갑 목이 시작하는 줄, fingers는 네 손가락이 있는 가로 범위, palm은 손바닥 네모(x0, y0, x1, y1), finger는 검지 끝(가운데 x, 맨 위 y, 폭)",
+  "hand": {
+    "skin": {"base": "#FBE1D8", "light": "#FFEFE9", "shade": "#F4C9BD", "tip": "#F7CDC3", "line": "#8B5560", "crease": "#E8AFA6"},
+    "shadow": "#E5AFA3",
+    "wide": {"cuff": 150, "fingers": [96, 200], "palm": [96, 62, 176, 112], "finger": [183, 8, 27]},
+    "tall": {"cuff": 150, "fingers": [45, 100], "palm": [44, 78, 90, 118], "finger": [91, 27, 15]}
+  },
+  "_hands": "손 스킨. free는 처음부터 쓸 수 있는 것. 나머지는 적힌 차례대로, 도감에 한 종을 등록할 때마다 하나씩 열린다. glove는 손의 겉모습(아래 gloves), hat은 검지에 씌우는 모자",
+  "hands": [
+    {"id": "bare", "name": "맨손", "free": true},
+    {"id": "lab", "name": "실험 장갑", "glove": "lab"},
+    {"id": "santa", "name": "산타 모자", "hat": "santa"},
+    {"id": "sweat", "name": "땀 나는 손", "glove": "sweat"},
+    {"id": "rubber", "name": "고무장갑", "glove": "rubber"},
+    {"id": "party", "name": "고깔모자", "hat": "party"},
+    {"id": "cold", "name": "빨개진 손", "glove": "cold"},
+    {"id": "work", "name": "목장갑", "glove": "work"},
+    {"id": "mitten", "name": "벙어리장갑", "glove": "mitten"}
+  ],
+  "_gloves": "손의 겉모습. colors는 살색을 바꿀 색, cuff는 장갑 목, texture는 무늬. sweat는 땀방울, cold는 추워서 빨개진 손(장갑이 아니라 살색만 바뀐다)",
+  "gloves": [
+    {"id": "lab", "shadow": "#6FA3CF", "colors": {"base": "#A3D0F2", "light": "#CFE9FB", "shade": "#84B8E2", "tip": "#93C4EA", "line": "#3F6C9E", "crease": "#84B8E2"}, "cuff": {"h": 3, "color": "#CFE9FB", "rib": 0}},
+    {"id": "sweat", "texture": "sweat", "drop": {"base": "#9FD6F4", "light": "#F2FBFF", "line": "#5C9FCB"}},
+    {"id": "rubber", "shadow": "#D9779C", "texture": "grip", "colors": {"base": "#F7A8C4", "light": "#FFD3E2", "shade": "#E886AB", "tip": "#EF96B6", "line": "#A3476E", "crease": "#F7A8C4"}, "cuff": {"h": 10, "color": "#F7A8C4", "rib": 2, "ribColor": "#E886AB", "long": true}},
+    {"id": "cold", "shadow": "#DE8E8A", "texture": "chill", "chill": "#5E9FD6", "colors": {"base": "#F7BFB4", "light": "#FDD8CF", "shade": "#EC9F98", "tip": "#EE8A88", "line": "#8B4552", "crease": "#DF8F8B"}},
+    {"id": "work", "shadow": "#C95F5A", "texture": "knit", "colors": {"base": "#EE8377", "light": "#F8B0A6", "shade": "#D96A62", "tip": "#E2766C", "line": "#8E3B40", "crease": "#D96A62"}, "cuff": {"h": 10, "color": "#FFFEF7", "rib": 3, "ribColor": "#DAD6C6", "trim": "#5FAE8B", "line": "#8D8676"}},
+    {"id": "mitten", "shadow": "#CDBFA6", "texture": "fuzz", "merge": true, "colors": {"base": "#F8F1E1", "light": "#FFFFFF", "shade": "#E5D9C3", "tip": "#F8F1E1", "line": "#9C8B72", "crease": "#F8F1E1"}, "cuff": {"h": 12, "color": "#EDE2CC", "rib": 3, "ribColor": "#D2C4A8"}}
+  ],
+  "hats": [
+    {"id": "santa"},
+    {"id": "party"}
+  ],
+  "_walls": "배경. free는 처음부터 쓸 수 있는 것. 나머지는 적힌 차례대로, 도전 과제를 하나 끝낼 때마다 하나씩 열린다. plain은 모눈종이처럼 밝고 무늬가 잔잔해서 제목에 흰 이름표가 필요 없는 배경. 바닷가부터 쓰레기장까지 8개는 lib/scenes.ts가 그린다",
+  "walls": [
+    {"id": "grid", "name": "초록 모눈", "free": true, "plain": true},
+    {"id": "pinkgrid", "name": "분홍 모눈", "free": true, "plain": true, "paper": "#FDF2F5", "line": "#F7D9E2"},
+    {"id": "sky", "name": "맑은 하늘"},
+    {"id": "hill", "name": "언덕"},
+    {"id": "night", "name": "밤하늘"},
+    {"id": "pink", "name": "분홍 반짝이"},
+    {"id": "rainbow", "name": "무지개"},
+    {"id": "sea", "name": "바닷속"},
+    {"id": "snow", "name": "눈 오는 숲"},
+    {"id": "sunset", "name": "노을"},
+    {"id": "beach", "name": "바닷가"},
+    {"id": "cherry", "name": "벚꽃"},
+    {"id": "sunny", "name": "노란 햇살"},
+    {"id": "lab", "name": "실험실"},
+    {"id": "class", "name": "교실"},
+    {"id": "deep", "name": "심해"},
+    {"id": "toilet", "name": "화장실"},
+    {"id": "dump", "name": "쓰레기장"}
+  ]
+}

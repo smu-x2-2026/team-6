@@ -1,7 +1,8 @@
 // 기록은 이 컴퓨터의 브라우저(localStorage)에만 저장한다.
 import { restoreProgress, settle, type Challenge, type Collected, type Progress } from "./challenge.ts";
 import { restoreCustom } from "./custom.ts";
-import { gradeOf, isMicrobe, RULES, type Game, type Invasion, type Microbe } from "./game.ts";
+import { countEarned, restoreDecor, type Decor, type Earned } from "./decor.ts";
+import { gradeOf, isMicrobe, MICROBES, RULES, type Game, type Invasion, type Microbe } from "./game.ts";
 
 export interface GameRecord {
   date: string;
@@ -32,13 +33,19 @@ function save(key: string, value: unknown): boolean {
 
 const allRecords = () => load<GameRecord[]>("colonyDex", []);
 export const loadRecords = () => allRecords().filter((r) => isMicrobe(r.me));
-export const clearRecords = () => save("colonyDex", []);
+/** 도감 기록을 지워도 이미 열린 꾸미기는 그대로 둔다 */
+export function clearRecords() {
+  keepDexCount(loadRecords());
+  return save("colonyDex", []);
+}
 export function addRecord(g: Game, now = new Date()) {
   const date = `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
   const record: GameRecord = {
     date, me: g.me, hard: g.hard, foods: g.log.foods, events: g.log.events, flip: g.flip, score: g.size, grade: gradeOf(g),
   };
-  save("colonyDex", [record, ...allRecords()].slice(0, RULES.recordLimit));
+  const all = [record, ...allRecords()];
+  keepDexCount(all.filter((r) => isMicrobe(r.me)));
+  save("colonyDex", all.slice(0, RULES.recordLimit));
 }
 
 export const loadMiniBest = () => load<Record<string, number>>("colonyMini", {});
@@ -69,3 +76,23 @@ export function openChallenge(now = new Date()): Progress {
 /** 손에 올린 친구(나의 미생물 만나기). 저장된 적이 없으면 null */
 export const loadHand = () => load<unknown>("colonyHand", null);
 export const saveHand = (ids: string[]) => save("colonyHand", ids);
+
+/** 배경음을 켤지. 끈 적이 없으면 켠다 */
+export const loadMusicOn = () => load<string>("colonyMusic", "on") !== "off";
+export const saveMusicOn = (on: boolean) => save("colonyMusic", on ? "on" : "off");
+
+/** 나의 미생물 만나기의 꾸미기(손 스킨, 배경) */
+export const loadDecor = (): Decor => restoreDecor(load<unknown>("colonyDecor", null));
+export const saveDecor = (d: Decor) => save("colonyDecor", d);
+const earnedFrom = (records: GameRecord[]): Earned => countEarned(records, MICROBES.map((m) => m.id), loadChallenge().done);
+/** 도감에 가장 많이 등록했던 종 수. 기록은 최근 것만 남으므로, 열린 꾸미기가 다시 잠기지 않게 따로 적어 둔다 */
+const loadDexCount = () => { const n = load<unknown>("colonyOpened", 0); return typeof n === "number" && n > 0 ? Math.min(n, MICROBES.length) : 0; };
+function keepDexCount(records: GameRecord[]) {
+  const n = earnedFrom(records).dex;
+  if (n > loadDexCount()) save("colonyOpened", n);
+}
+/** 꾸미기를 여는 데 쓰는 수: 도감에 등록한 기본 미생물 종 수, 도전 과제를 끝낸 횟수 */
+export function loadEarned(): Earned {
+  const now = earnedFrom(loadRecords());
+  return { ...now, dex: Math.max(now.dex, loadDexCount()) };
+}

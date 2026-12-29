@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "colony-pet", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
+    { "name": "colony-pet", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    { "name": "promo", "runtimeExecutable": "node", "runtimeArgs": ["docs/promo/make/serve.mjs"], "port": 4180 }
   ]
 }

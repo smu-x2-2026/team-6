@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { inflateSync } from "node:zlib";
 import { CHALLENGES } from "../lib/challenge.ts";
-import { ALL_OPEN, colorAt, countEarned, DECOR, dressHand, drawHat, isOpen, itemsOf, newlyOpen, openedAt, outfitOf, paintWall, pic, restoreDecor, shadowOf, usable, type Pic } from "../lib/decor.ts";
+import { ALL_OPEN, colorAt, countEarned, DECOR, dressHand, drawHat, handFile, isOpen, itemsOf, newlyOpen, openedAt, outfitOf, paintWall, pic, restoreDecor, shadowOf, usable, type Pic } from "../lib/decor.ts";
 import { MICROBES, newGame, RULES } from "../lib/game.ts";
 import { addRecord, clearRecords, loadEarned, loadRecords } from "../lib/storage.ts";
 
@@ -37,7 +39,7 @@ test("꾸미기: 손 스킨은 맨손까지 9개이고, 저마다 그릴 수 있
     const look = outfitOf({ hand: x.id, wall: "grid" });
     if (x.glove) assert.ok(ids(DECOR.gloves).includes(x.glove), `${x.id}: 없는 겉모습`);
     if (x.hat) assert.ok(drawHat(x.hat, 20), `${x.id}: 없는 모자`);
-    return look.hat + Buffer.from(dressHand(fakeHand(), look.glove, "wide").d).toString("base64");
+    return look.hat + handFile(look.glove, "wide") + Buffer.from(dressHand(fakeHand(), look.glove, "wide").d).toString("base64");
   });
   assert.equal(new Set(drawn).size, 9, "똑같이 보이는 손이 있다");
 });
@@ -126,16 +128,38 @@ test("꾸미기: 장갑을 끼면 손은 장갑 색, 장갑 목 아래의 팔은
   assert.equal(shadowOf("none"), DECOR.hand.shadow);
 });
 
-test("꾸미기: 땀 나는 손은 살색 위에 땀방울이 있고, 빨개진 손은 팔 끝까지 붉다", () => {
+test("꾸미기: 맨손은 그대로이고, 빨개진 손은 팔 끝까지 붉다", () => {
   const seen = (p: Pic) => { const c = new Set<string | null>(); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) c.add(colorAt(p, x, y)); return c; };
   assert.deepEqual(dressHand(fakeHand(), "none", "wide").d, fakeHand().d, "맨손은 그대로");
-  const wet = seen(dressHand(fakeHand(), "sweat", "wide"));
-  assert.ok(wet.has("#9FD6F4") && wet.has(SKIN.base));
-  const dry = fakeHand(), drops = dressHand(fakeHand(), "sweat", "wide");
-  for (let i = 3; i < dry.d.length; i += 4) assert.equal(drops.d[i], dry.d[i], "땀방울이 손 바깥에 있다");
   const cold = dressHand(fakeHand(), "cold", "wide"), red = seen(cold);
   assert.ok(!red.has(SKIN.base) && red.has("#F7BFB4"));
   assert.equal(colorAt(cold, 115, 183), "#F7BFB4");
+});
+
+/** PNG 파일(8비트 RGBA)을 숫자 그림으로 읽는다 */
+function readPng(file: string): Pic {
+  const f = readFileSync(file), parts: Buffer[] = [];
+  assert.deepEqual([f[24], f[25], f[28]], [8, 6, 0], `${file}: 8비트 RGBA여야 한다`);
+  for (let i = 8; f.toString("latin1", i + 4, i + 8) !== "IEND"; i += f.readUInt32BE(i) + 12) if (f.toString("latin1", i + 4, i + 8) === "IDAT") parts.push(f.subarray(i + 8, i + 8 + f.readUInt32BE(i)));
+  const p = pic(f.readUInt32BE(16), f.readUInt32BE(20)), raw = inflateSync(Buffer.concat(parts)), row = p.w * 4;
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < row; x++) {
+    const at = y * row + x, a = x > 3 ? p.d[at - 4] : 0, b = y ? p.d[at - row] : 0, c = x > 3 && y ? p.d[at - row - 4] : 0, q = a + b - c;
+    const near = Math.abs(q - a) <= Math.abs(q - b) && Math.abs(q - a) <= Math.abs(q - c) ? a : Math.abs(q - b) <= Math.abs(q - c) ? b : c;
+    p.d[at] = (raw[y * (row + 1) + 1 + x] + [0, a, b, (a + b) >> 1, near][raw[y * (row + 1)]]) & 255;
+  }
+  return p;
+}
+test("꾸미기: 땀 나는 손은 직접 그린 그림을 그대로 쓰고, 손 모양은 맨손과 같다", () => {
+  for (const view of ["wide", "tall"] as const) {
+    assert.equal(handFile("none", view), `big-${view}.png`);
+    assert.equal(handFile("lab", view), `big-${view}.png`);
+    assert.equal(handFile("sweat", view), `sweat-${view}.png`);
+    const bare = readPng(`public/hand/big-${view}.png`), wet = readPng(`public/hand/sweat-${view}.png`);
+    assert.deepEqual([wet.w, wet.h], [bare.w, bare.h]);
+    for (let i = 3; i < bare.d.length; i += 4) assert.equal(wet.d[i], bare.d[i], `${view}: 손 모양이 맨손과 다르다`);
+    assert.notDeepEqual(wet.d, bare.d, `${view}: 땀방울이 없다`);
+    assert.deepEqual(dressHand({ ...wet, d: new Uint8ClampedArray(wet.d) }, "sweat", view).d, wet.d, `${view}: 그림을 고치면 안 된다`);
+  }
 });
 
 test("꾸미기: 벙어리장갑은 손가락 사이를 메워 한 덩어리로 만든다", () => {

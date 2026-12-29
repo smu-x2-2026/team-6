@@ -41,10 +41,10 @@
     {"id": "work", "name": "목장갑", "glove": "work"},
     {"id": "mitten", "name": "벙어리장갑", "glove": "mitten"}
   ],
-  "_gloves": "손의 겉모습. colors는 살색을 바꿀 색, cuff는 장갑 목, texture는 무늬. sweat는 땀방울, cold는 추워서 빨개진 손(장갑이 아니라 살색만 바뀐다)",
+  "_gloves": "손의 겉모습. colors는 살색을 바꿀 색, cuff는 장갑 목, texture는 무늬. picture는 코드로 그리지 않고 그대로 쓰는 그림(public/hand/이름-wide.png, 이름-tall.png. 땀 나는 손은 사람이 직접 그렸다), cold는 추워서 빨개진 손(장갑이 아니라 살색만 바뀐다)",
   "gloves": [
     {"id": "lab", "shadow": "#6FA3CF", "colors": {"base": "#A3D0F2", "light": "#CFE9FB", "shade": "#84B8E2", "tip": "#93C4EA", "line": "#3F6C9E", "crease": "#84B8E2"}, "cuff": {"h": 3, "color": "#CFE9FB", "rib": 0}},
-    {"id": "sweat", "texture": "sweat", "drop": {"base": "#9FD6F4", "light": "#F2FBFF", "line": "#5C9FCB"}},
+    {"id": "sweat", "picture": "sweat"},
     {"id": "rubber", "shadow": "#D9779C", "texture": "grip", "colors": {"base": "#F7A8C4", "light": "#FFD3E2", "shade": "#E886AB", "tip": "#EF96B6", "line": "#A3476E", "crease": "#F7A8C4"}, "cuff": {"h": 10, "color": "#F7A8C4", "rib": 2, "ribColor": "#E886AB", "long": true}},
     {"id": "cold", "shadow": "#DE8E8A", "texture": "chill", "chill": "#5E9FD6", "colors": {"base": "#F7BFB4", "light": "#FDD8CF", "shade": "#EC9F98", "tip": "#EE8A88", "line": "#8B4552", "crease": "#DF8F8B"}},
     {"id": "work", "shadow": "#C95F5A", "texture": "knit", "colors": {"base": "#EE8377", "light": "#F8B0A6", "shade": "#D96A62", "tip": "#E2766C", "line": "#8E3B40", "crease": "#D96A62"}, "cuff": {"h": 10, "color": "#FFFEF7", "rib": 3, "ribColor": "#DAD6C6", "trim": "#5FAE8B", "line": "#8D8676"}},

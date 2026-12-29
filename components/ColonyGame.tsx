@@ -17,6 +17,8 @@ import Play from "./Play";
 import Smear from "./Smear";
 import { musicOn, setMusicOn, startMusic, stopMusic, watchMusic } from "./music";
 import { play, unlock } from "./sound";
+import { useClickSound } from "./useClickSound";
+import { useFit } from "./useFit";
 import WrongNote from "./WrongNote";
 import { spriteNames } from "./Sprite";
 
@@ -87,6 +89,8 @@ export default function ColonyGame() {
     return () => { window.removeEventListener("pointerdown", first); window.removeEventListener("keydown", first); stopMusic(); };
   }, []);
 
+  useClickSound();
+
   const closeOverlay = useCallback(() => setOverlay(null), []);
   const closeNote = useCallback(() => setNote(false), []);
   const closeWrong = useCallback(() => setWrong(false), []);
@@ -98,6 +102,9 @@ export default function ColonyGame() {
     play(INCUBATE_SOUND); // 배양기가 덜덜 떨리는 소리
     act((x) => G.nextDay(x, Math.random, flip ?? x.flip));
   }, [act]);
+
+  // 휴대폰: 다른 화면으로 갈 때마다 화면 크기를 다시 맞춘다
+  useFit(`${screen.at} ${game ? (G.isOver(game) ? "end" : game.day ? "day" : "start") : ""} ${overlay?.at ?? ""}`);
 
   const medium = game && G.microbe(game.me).medium;
   return (

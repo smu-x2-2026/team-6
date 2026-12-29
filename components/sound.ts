@@ -8,9 +8,10 @@ const VOLUME = 0.3;
  * 브라우저에서 소리를 그려 본 뒤, 가장 큰 0.4초 구간의 크기(귀에 들리는 정도를 따지는 A 가중)를 재서 모두 -31dB가 되게 정했다.
  * 집을 때 소리(pick)는 0.2초로 아주 짧아서 같은 방법으로 재면 작게 나온다. 그래서 조금 낮은 -34dB에 맞췄다.
  * 미니게임 소리 여덟 개는 모두 집을 때 소리와 같은 크기다. 짧은 소리끼리는 가장 큰 0.125초 구간으로 재서 -28.7dB(±0.5dB)에 맞췄다.
+ * 버튼 소리(click)는 가장 자주 나므로 같은 방법으로 재서 조금 작은 -31dB에 맞췄다.
  * 소리 만드는 법을 고치면 다시 재야 한다(docs/5-spec/spec.md의 '만나기 소리 크기').
  */
-export const LEVEL: Partial<Record<Sound, number>> = { swim: 1.38, spore: 1.74, snap: 1, splat: 1.7, wave: 1.11, bubble: 2.1, spray: 0.31, gulp: 2.34, hop: 2.75, pick: 2.3, snip: 1.11, draw: 2.27, whoosh: 1.86, up: 2.41, down: 2.64, right: 1.17, wrong: 3.47, put: 3.72 };
+export const LEVEL: Partial<Record<Sound, number>> = { swim: 1.38, spore: 1.74, snap: 1, splat: 1.7, wave: 1.11, bubble: 2.1, spray: 0.31, gulp: 2.34, hop: 2.75, pick: 2.3, snip: 1.11, draw: 2.27, whoosh: 1.86, up: 2.41, down: 2.64, right: 1.17, wrong: 3.47, put: 3.72, click: 2.09 };
 /** 덜덜 소리의 길이(초). 배양기 화면(2.5초)보다 조금 짧게 끝난다 */
 export const RATTLE_SECONDS = 2.3;
 
@@ -254,6 +255,14 @@ const RECIPES: Record<Sound, (c: Ctx, out: AudioNode, t: number) => void> = {
     noise(c, out, "lowpass", 900, 1, t, [[0.003, 0.4], [0.03, 0]]);
     tone(c, out, "sine", 420, 200, t, 0.06, 0.5);
   },
+
+  /* ---- 버튼 ---- */
+  // 소리가 따로 없는 버튼: 도트 버튼이 '똑' 눌린다
+  click(c, out, t) {
+    noise(c, out, "bandpass", 2400, 1.2, t, [[0.002, 0.35], [0.014, 0]]);
+    tone(c, out, "triangle", 980, 620, t, 0.05, 0.5);
+    tone(c, out, "square", 1960, 1240, t, 0.022, 0.08);
+  },
 };
 
 /** 주어진 오디오 장치(c)에 소리 하나를 올린다. 검사할 때는 소리를 내지 않는 장치를 넣는다 */
@@ -279,8 +288,12 @@ export function unlock() {
   void device()?.resume().catch(() => {});
 }
 const SILENT = () => {};
+let played = 0;
+/** 지금까지 소리를 낸 횟수. 버튼 소리가 다른 소리와 겹치지 않게 할 때 본다 */
+export const playCount = () => played;
 /** 소리를 낸다. 돌려주는 함수를 부르면 그 소리만 바로 줄여서 끈다 */
 export function play(name: Sound): () => void {
+  played++;
   const c = device();
   if (!c) return SILENT;
   try {

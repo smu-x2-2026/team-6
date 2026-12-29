@@ -2,7 +2,7 @@
 
 > 상명대 청년취업사관학교 X2 「프롬프트엔지니어링」 조별 프로젝트 저장소
 
-**지금 바로 하기 → https://colony-pet.vercel.app** · 소개 페이지 → https://colony-pet.vercel.app/intro · 시연 영상(55초) → https://youtu.be/RZKYMykcjG4
+**지금 바로 하기 → https://colony-pet.vercel.app** · 소개 페이지 → https://colony-pet.vercel.app/intro · 홍보 영상(30초) → https://youtu.be/blKUD5gLBJM · 시연 영상(55초) → https://youtu.be/RZKYMykcjG4
 
 ## 한 줄 소개
 실험해 볼 기회가 적은 **중·고등학생**의 "생명공학은 어렵고 멀다"는 문제를, **미생물을 분양받아 5일 동안 돌보는 도트 육성 게임**으로 푼다.
@@ -41,7 +41,8 @@
 | 나의 미생물 만나기 | 손 위에 올린 미생물을 누르거나 집으면 저마다 다른 모션과 소리가 나온다 |
 | 손과 배경 꾸미기 | 만나기 화면의 큰 손(장갑, 손가락 모자 등 9종)과 배경(18종)을 바꾼다. 도감을 채우면 손이, 도전 과제를 끝내면 배경이 하나씩 열린다 |
 | 효과음과 배경음 | 밥, 침입자 제거, 결과, 배양기, 만나기, 미니게임 효과음과 계속 깔리는 배경음. 소리 파일 없이 브라우저에서 바로 만든다. 배경음은 첫 화면에서 끌 수 있다 |
-| 결과 공유 | 결과 화면에서 등급과 점수를 친구에게 보낸다(공유 창 또는 복사) |
+| 결과 공유 | 결과 화면에서 등급, 점수, 게임 주소를 친구에게 보낸다(공유 창 또는 복사) |
+| 휴대폰 화면 | 화면 크기에 맞춰 게임 화면이 한 화면에 들어온다 |
 | 소개 페이지 | `/intro`에 소개, 미리보기, 사용설명서 |
 
 기록은 각자의 브라우저에만 저장됩니다. 서버나 DB로 보내는 정보는 없습니다.
@@ -65,6 +66,13 @@
 | 미니게임 (인슐린 만들기) | 미생물 만들기 |
 |:---:|:---:|
 | <img src="docs/screens/10-minigame.jpg" width="280" alt="미니게임"> | <img src="docs/screens/11-maker.jpg" width="280" alt="미생물 만들기"> |
+
+### 홍보 영상 (30초)
+
+[<img src="docs/promo/storyboard/03-title.png" width="560" alt="홍보 영상 보기">](https://youtu.be/blKUD5gLBJM)
+
+- 유튜브(일부 공개): https://youtu.be/blKUD5gLBJM
+- 영상 파일과 만드는 방법: [`docs/promo/`](docs/promo/)
 
 ### 시연 영상 (55초)
 
@@ -114,7 +122,8 @@
 - 첫 화면(Day1, AI 앱 빌더):
 - 배포 URL: https://colony-pet.vercel.app
 - 소개 페이지: https://colony-pet.vercel.app/intro
-- 시연 영상: https://youtu.be/RZKYMykcjG4
+- 홍보 영상(30초): https://youtu.be/blKUD5gLBJM
+- 시연 영상(55초): https://youtu.be/RZKYMykcjG4
 - 중간 발표 자료: [`docs/6-present/`](docs/6-present/)
 - 공유 시트 조 탭:
 

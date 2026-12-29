@@ -7,9 +7,10 @@ const VOLUME = 0.3;
  * 만나기 소리의 크기를 똑같이 맞추는 값. 소리마다 만드는 법이 달라서 그대로 두면 크기가 20dB 가까이 차이 난다.
  * 브라우저에서 소리를 그려 본 뒤, 가장 큰 0.4초 구간의 크기(귀에 들리는 정도를 따지는 A 가중)를 재서 모두 -31dB가 되게 정했다.
  * 집을 때 소리(pick)는 0.2초로 아주 짧아서 같은 방법으로 재면 작게 나온다. 그래서 조금 낮은 -34dB에 맞췄다.
+ * 미니게임 소리도 짧아서 -34dB 언저리에 맞췄다(정답 -32, 방향키 -35, 사각·톡 -36).
  * 소리 만드는 법을 고치면 다시 재야 한다(docs/5-spec/spec.md의 '만나기 소리 크기').
  */
-export const LEVEL: Partial<Record<Sound, number>> = { swim: 1.38, spore: 1.74, snap: 1, splat: 1.7, wave: 1.11, bubble: 2.1, spray: 0.31, gulp: 2.34, hop: 2.75, pick: 2.3 };
+export const LEVEL: Partial<Record<Sound, number>> = { swim: 1.38, spore: 1.74, snap: 1, splat: 1.7, wave: 1.11, bubble: 2.1, spray: 0.31, gulp: 2.34, hop: 2.75, pick: 2.3, snip: 1.07, draw: 1.72, whoosh: 1.74, up: 2.1, down: 2.3, right: 1.23, wrong: 3.39, put: 2.82 };
 /** 덜덜 소리의 길이(초). 배양기 화면(2.5초)보다 조금 짧게 끝난다 */
 export const RATTLE_SECONDS = 2.3;
 
@@ -28,7 +29,7 @@ function tone(c: Ctx, out: AudioNode, type: OscillatorType, from: number, to: nu
 }
 
 /** 쉬익 하는 소리(잡음)를 걸러서 낸다. shape는 [시각, 크기]의 목록 */
-function noise(c: Ctx, out: AudioNode, filter: BiquadFilterType, freq: number, q: number, at: number, shape: [number, number][]) {
+function noise(c: Ctx, out: AudioNode, filter: BiquadFilterType, freq: number, q: number, at: number, shape: [number, number][], to?: number) {
   const dur = shape[shape.length - 1][0];
   const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);
   const data = buf.getChannelData(0);
@@ -37,6 +38,10 @@ function noise(c: Ctx, out: AudioNode, filter: BiquadFilterType, freq: number, q
   src.buffer = buf;
   f.type = filter;
   f.frequency.value = freq;
+  if (to) { // 거르는 높이가 freq에서 to로 미끄러진다: '휙' 하고 지나가는 소리
+    f.frequency.setValueAtTime(freq, at);
+    f.frequency.exponentialRampToValueAtTime(to, at + dur);
+  }
   f.Q.value = q;
   g.gain.setValueAtTime(0.0001, at);
   for (const [t, v] of shape) g.gain.linearRampToValueAtTime(Math.max(v, 0.0001), at + t);
@@ -205,6 +210,49 @@ const RECIPES: Record<Sound, (c: Ctx, out: AudioNode, t: number) => void> = {
     noise(c, out, "bandpass", 1800, 1.5, t, [[0.004, 0.4], [0.03, 0]]);
     tone(c, out, "sine", 300, 820, t + 0.01, 0.1, 0.5);
     tone(c, out, "triangle", 820, 990, t + 0.1, 0.07, 0.25);
+  },
+
+  /* ---- 미니게임 ---- */
+  // 자르기: 가위 날이 '싹' 스치고 '둑' 닫힌다. 선을 따라가는 동안 이어서 나면 '싹둑싹둑'
+  snip(c, out, t) {
+    noise(c, out, "bandpass", 2600, 1.2, t, [[0.005, 0.5], [0.06, 0.15], [0.07, 0]], 5200);
+    noise(c, out, "highpass", 3000, 0.7, t + 0.075, [[0.003, 0.8], [0.035, 0]]);
+    tone(c, out, "square", 1700, 800, t + 0.075, 0.035, 0.25);
+  },
+  // 선 긋기: 연필이 종이를 '사각' 스친다. 높이가 조금씩 달라서 이어지면 '사각사각'
+  draw(c, out, t) {
+    noise(c, out, "bandpass", 1500 + Math.random() * 900, 0.9, t, [[0.015, 0.4], [0.06, 0.3], [0.1, 0]]);
+  },
+  // 문지르기: '휙' 하고 지나간다
+  whoosh(c, out, t) {
+    noise(c, out, "bandpass", 500, 2, t, [[0.05, 0.7], [0.11, 0.5], [0.18, 0]], 3400);
+    tone(c, out, "sine", 380, 980, t, 0.14, 0.12);
+  },
+  // 방향키 ↑: '띡' 올라간다
+  up(c, out, t) {
+    tone(c, out, "triangle", 620, 930, t, 0.12, 0.4);
+    tone(c, out, "sine", 1240, 1860, t, 0.08, 0.12);
+  },
+  // 방향키 ↓: '뚝' 내려간다
+  down(c, out, t) {
+    tone(c, out, "triangle", 620, 400, t, 0.12, 0.4);
+    tone(c, out, "sine", 1240, 800, t, 0.08, 0.12);
+  },
+  // 맞는 조각을 놓았을 때: '딩동'
+  right(c, out, t) {
+    [784, 1047].forEach((f, i) => {
+      tone(c, out, "sine", f, f, t + i * 0.12, i ? 0.26 : 0.12, 0.4);
+      tone(c, out, "triangle", f * 2, f * 2, t + i * 0.12, i ? 0.2 : 0.1, 0.1);
+    });
+  },
+  // 틀렸을 때: 낮게 '뿌뿌'
+  wrong(c, out, t) {
+    [0, 0.1].forEach((d) => tone(c, out, "square", 220, 165, t + d, 0.08, 0.3));
+  },
+  // 조각을 아무 데나 내려놓았을 때: '톡'
+  put(c, out, t) {
+    noise(c, out, "lowpass", 900, 1, t, [[0.003, 0.4], [0.03, 0]]);
+    tone(c, out, "sine", 420, 200, t, 0.06, 0.5);
   },
 };
 

@@ -1,5 +1,6 @@
 // 미니게임 계산. 숫자와 문제는 data/minigames.json에 있다.
 import data from "../data/minigames.json" with { type: "json" };
+import type { Sound } from "./sound.ts";
 
 export type Art = [name: string, x: number, y: number, cls?: string];
 export type Arrow = "↑" | "↓" | "←" | "→";
@@ -56,3 +57,22 @@ export const answerOf = (p: DropPlay) => p.opt[0];
 export const dropScore = (ok: boolean, wrong: number) => (ok ? 100 - wrong * MINI_RULES.dropWrong : 0);
 export const rubScore = (n: number, total: number, bad: number) => (n / total) * 100 - bad * MINI_RULES.rubWrong;
 export const keepScore = (inside: number, all: number) => (all ? (inside / all / MINI_RULES.keepTarget) * 100 : 0);
+
+/* ---- 미니게임에서 어느 때 어느 소리가 나는지. 소리를 만드는 일은 components/sound.ts가 한다 ---- */
+/** 선 따라 긋기: 자르는 단계는 '싹둑', 나머지는 연필 긋는 '사각' */
+export const traceSound = (p: TracePlay): Sound => (p.dna ? "snip" : "draw");
+/** 선을 따라 before번째 점에서 after번째 점까지 나아갔을 때 소리를 낼 차례인지. 몇 점마다 나는지는 rules에 있다 */
+export function traceSoundDue(p: TracePlay, before: number, after: number): boolean {
+  const every = p.dna ? MINI_RULES.traceSnipEvery : MINI_RULES.traceDrawEvery;
+  return Math.floor(after / every) > Math.floor(before / every);
+}
+/** 끌어다 놓기: 조각을 집을 때 */
+export const PIECE_SOUND: Sound = "pick";
+/** 끌어다 놓기: 조각을 내려놓을 때. 칸 밖이면 '톡', 칸 안이면 맞았는지에 따라 다르다 */
+export const dropSound = (onSlot: boolean, right: boolean): Sound => (!onSlot ? "put" : right ? "right" : "wrong");
+/** 화살표 순서대로 문지르기: 맞으면 '휙', 순서가 다르면 틀린 소리 */
+export const rubSound = (right: boolean): Sound => (right ? "whoosh" : "wrong");
+/** 방향키로 지키기: 올릴 때와 내릴 때 */
+export const keepSound = (d: number): Sound => (d > 0 ? "up" : "down");
+/** 선에서 벗어났을 때 */
+export const MISS_SOUND: Sound = "wrong";

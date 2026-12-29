@@ -18,7 +18,7 @@
   "rubWrong": 5,
   "keepTarget": 0.75,
   "keepNudge": 0.045,
-  "keepJump": 0.12
+  "keepJump": 0.12, "traceSnipEvery": 6, "traceDrawEvery": 3, "traceSoundGap": 0.07
  },
  "games": {
   "ecoli": {

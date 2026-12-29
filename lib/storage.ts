@@ -1,5 +1,5 @@
 // 기록은 이 컴퓨터의 브라우저(localStorage)에만 저장한다.
-import { restoreProgress, settle, type Challenge, type Progress } from "./challenge.ts";
+import { restoreProgress, settle, type Challenge, type Collected, type Progress } from "./challenge.ts";
 import { restoreCustom } from "./custom.ts";
 import { gradeOf, isMicrobe, RULES, type Game, type Invasion, type Microbe } from "./game.ts";
 
@@ -53,7 +53,15 @@ export const saveCustom = (list: Microbe[]) => save("colonyMicrobes", list);
 export const loadChallenge = (): Progress => restoreProgress(load<unknown>("colonyChallenge", null));
 /** 한 판이 끝났을 때 부른다. 오늘의 도전 과제를 처음 달성했으면 저장하고 그 과제를 돌려준다 */
 export function finishChallenge(g: Game, now = new Date()): Challenge | null {
-  const { progress, won } = settle(loadChallenge(), g, now);
+  const { progress, won } = settle(loadChallenge(), g, now, loadCollected());
   if (won) save("colonyChallenge", progress);
   return won;
+}
+/** 지금까지 모은 것: 도감 기록과 내가 만든 미생물 수 */
+export const loadCollected = (): Collected => ({ records: loadRecords(), custom: loadCustom().length });
+/** 도전 과제 화면을 열 때 부른다. 모으는 과제는 이미 다 모았으면 그 자리에서 달성으로 저장한다 */
+export function openChallenge(now = new Date()): Progress {
+  const { progress, won } = settle(loadChallenge(), null, now, loadCollected());
+  if (won) save("colonyChallenge", progress);
+  return progress;
 }

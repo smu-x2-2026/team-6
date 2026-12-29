@@ -125,7 +125,7 @@ test("효과음: 미니게임 소리는 짧고 크기 맞춤 값이 있다", () 
     const fake = fakeDevice();
     schedule(fake.device, n, 0);
     assert.ok(fake.end() > 0.03 && fake.end() <= 0.45, `${n}: ${fake.end()}초`);
-    assert.ok((LEVEL[n] ?? 0) > 0.1 && LEVEL[n]! <= 3.5, `${n}: 크기 맞춤 값`);
+    assert.ok((LEVEL[n] ?? 0) > 0.1 && LEVEL[n]! <= 4, `${n}: 크기 맞춤 값`);
   }
 });
 

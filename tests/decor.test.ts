@@ -162,6 +162,22 @@ test("꾸미기: 땀 나는 손은 직접 그린 그림을 그대로 쓰고, 손
   }
 });
 
+test("꾸미기: 고르는 칸의 그림에 모자와 땀방울이 잘리지 않고 들어온다", () => {
+  const [x0, y0, w, h] = DECOR.hand.tall.preview, [cx, top, width] = DECOR.hand.tall.finger;
+  for (const { hat } of DECOR.hands.map((x) => outfitOf({ hand: x.id, wall: "grid" }))) {
+    const made = drawHat(hat, width);
+    if (!made) continue;
+    const left = Math.round(cx - made.ax), up = Math.round(top - made.ay);
+    for (let y = 0; y < made.pic.h; y++) for (let x = 0; x < made.pic.w; x++)
+      if (made.pic.d[(y * made.pic.w + x) * 4 + 3]) assert.ok(x + left >= x0 && x + left < x0 + w && y + up >= y0 && y + up < y0 + h, `${hat}: 모자가 잘린다`);
+  }
+  const bare = readPng("public/hand/big-tall.png"), wet = readPng("public/hand/sweat-tall.png");
+  const wetAt = (x: number, y: number) => colorAt(bare, x, y) !== colorAt(wet, x, y);
+  let drops = 0;
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (wetAt(x, y)) drops++;
+  assert.ok(drops > 0, "땀방울이 보이지 않는다");
+  for (let x = x0; x < x0 + w; x++) assert.ok(!(wetAt(x, y0 + h - 1) && wetAt(x, y0 + h)), "땀방울이 아래에서 잘린다");
+});
 test("꾸미기: 벙어리장갑은 손가락 사이를 메워 한 덩어리로 만든다", () => {
   // 손가락 두 개 사이에 빈 틈이 있는 손
   const p = fakeHand();

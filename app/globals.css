@@ -264,6 +264,7 @@ button.dex:active{transform:translateY(3px)}
 .dtile.off span{color:#5C696E}
 .dtile{flex-direction:column;gap:6px;height:auto;min-height:117px;padding:6px 3px 3px;font-size:15px;line-height:18px;white-space:nowrap;overflow:hidden}
 .dsw{display:block;flex:none;width:138px;height:78px;image-rendering:pixelated;box-shadow:0 0 0 3px var(--ink);background-color:var(--paper)}
+.dsw.dhand{width:142px;height:116px}
 .dsw.dgrid{background-image:linear-gradient(var(--grid) 3px,transparent 3px),linear-gradient(90deg,var(--grid) 3px,transparent 3px);background-size:24px 24px;background-position:-3px -3px}
 .mcount{font:400 20px/30px var(--jua);min-width:78px;text-align:center;padding:0 6px}
 .mtiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}

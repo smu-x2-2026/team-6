@@ -27,7 +27,7 @@
     "skin": {"base": "#FBE1D8", "light": "#FFEFE9", "shade": "#F4C9BD", "tip": "#F7CDC3", "line": "#8B5560", "crease": "#E8AFA6"},
     "shadow": "#E5AFA3",
     "wide": {"cuff": 150, "fingers": [96, 200], "palm": [96, 62, 176, 112], "finger": [183, 8, 27]},
-    "tall": {"cuff": 150, "fingers": [45, 100], "palm": [44, 78, 90, 118], "finger": [91, 27, 15]}
+    "tall": {"cuff": 150, "fingers": [45, 100], "palm": [44, 78, 90, 118], "finger": [91, 27, 15], "preview": [40, 8, 71, 58]}
   },
   "_hands": "손 스킨. free는 처음부터 쓸 수 있는 것. 나머지는 적힌 차례대로, 도감에 한 종을 등록할 때마다 하나씩 열린다. glove는 손의 겉모습(아래 gloves), hat은 검지에 씌우는 모자",
   "hands": [

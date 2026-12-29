@@ -14,9 +14,9 @@ function crop(from: Pic, x: number, y: number, w: number, h: number): Pic {
 async function preview(kind: Kind, id: string): Promise<Pic | null> {
   if (kind === "wall") return paintWall(id, 69, 39);
   const look = outfitOf({ hand: id, wall: "" }), hand = await glovedHand("tall", look.glove), hat = hatOn("tall", look.hat);
-  if (!hat) return crop(hand, 36, look.glove === "sweat" ? 44 : 22, 69, 39); // 땀방울은 손가락 아래쪽에 있어서 조금 내려 자른다
-  stamp(hand, hat.pic, hat.x, hat.y);
-  return crop(hand, 52, 2, 69, 39);
+  if (hat) stamp(hand, hat.pic, hat.x, hat.y);
+  const [x, y, w, h] = DECOR.hand.tall.preview; // 모든 손을 같은 자리, 같은 크기로 자른다
+  return crop(hand, x, y, w, h);
 }
 function Swatch({ kind, id }: { kind: Kind; id: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -25,7 +25,7 @@ function Swatch({ kind, id }: { kind: Kind; id: string }) {
     void preview(kind, id).then((p) => { if (alive && p && ref.current) show(ref.current, p); }).catch(() => { /* 그림을 못 읽으면 이름만 보인다 */ });
     return () => { alive = false; };
   }, [kind, id]);
-  return <canvas ref={ref} className={`dsw${kind === "wall" && id === "grid" ? " dgrid" : ""}`} aria-hidden="true" />;
+  return <canvas ref={ref} className={`dsw${kind === "hand" ? " dhand" : id === "grid" ? " dgrid" : ""}`} aria-hidden="true" />;
 }
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
 

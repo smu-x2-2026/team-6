@@ -28,3 +28,5 @@ export function toggle(picks: readonly string[], id: string): { picks: string[];
 export const lineOf = (id: string): string => (data.lines as Record<string, string>)[id] ?? data.customLine;
 /** 누르면 나는 소리. 미생물마다 다르고, 내가 만든 미생물은 폴짝 소리가 난다 */
 export const soundOf = (id: string): Sound => ((data.sounds as Record<string, string>)[id] ?? data.customSound) as Sound;
+/** 미생물을 집어 올릴 때 나는 소리. 어느 미생물이든 같다. 내려놓을 때는 소리가 없다 */
+export const GRAB_SOUND = data.grabSound as Sound;

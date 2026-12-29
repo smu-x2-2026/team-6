@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as G from "../lib/game.ts";
-import { RATTLE_SECONDS, schedule } from "../components/sound.ts";
+import { LEVEL, RATTLE_SECONDS, schedule } from "../components/sound.ts";
 import * as M from "../lib/meet.ts";
 import { INCUBATE_SOUND, resultSound, SOUNDS, soundFor } from "../lib/sound.ts";
 
@@ -86,3 +86,14 @@ test("효과음: 만나기 소리는 가장 긴 모션(2.8초) 안에 끝난다"
     assert.ok(fake.end() > 0.3 && fake.end() <= 2.8, `${id}: ${fake.end()}초`);
   }
 });
+
+test("효과음: 만나기 소리는 모두 크기 맞춤 값이 있고, 집을 때 소리는 따로 있다", () => {
+  const meet = [...G.MICROBES.map((m) => M.soundOf(m.id)), M.soundOf("my-1"), M.GRAB_SOUND];
+  for (const n of meet) assert.ok((LEVEL[n] ?? 0) > 0.1 && LEVEL[n]! <= 3, `${n}: 크기 맞춤 값이 없거나 범위를 벗어났다`);
+  assert.equal(M.GRAB_SOUND, "pick");
+  assert.equal(meet.filter((n) => n === M.GRAB_SOUND).length, 1); // 누를 때 소리와 겹치지 않는다
+  const fake = fakeDevice();
+  schedule(fake.device, M.GRAB_SOUND, 0);
+  assert.ok(fake.end() > 0.05 && fake.end() <= 0.3, "집을 때 소리는 짧아야 한다");
+});
+

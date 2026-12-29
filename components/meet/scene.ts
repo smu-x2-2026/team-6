@@ -1,6 +1,6 @@
 // 나의 미생물 만나기의 장면: 큰 손 위의 미생물과, 쓰다듬고 집는 왼손.
 // 화면(React)과 따로 움직이는 애니메이션이라 DOM을 직접 다룬다. 길이 단위는 도트(1칸 = 3px).
-import { MEET, soundOf } from "@/lib/meet";
+import { GRAB_SOUND, MEET, soundOf } from "@/lib/meet";
 import { play as playSound } from "../sound";
 import { drawLook, LOOK_H, LOOK_W, type Look } from "@/lib/look";
 
@@ -329,7 +329,7 @@ export function startScene(el: SceneParts, friends: Friend[], events: SceneEvent
       if (!start) return;
       const z = el.scene.getBoundingClientRect().width / W, dx = (e.clientX - start[0]) / z, dy = (e.clientY - start[1]) / z;
       if (!a.drag && Math.hypot(dx, dy) < 2) return;
-      if (!a.drag) { a.drag = true; a.m = null; quiet(a); a.lean = 0; b.classList.remove("busy"); b.classList.add("drag"); events.onSay(f.id); grab(a); wake(); }
+      if (!a.drag) { a.drag = true; a.m = null; quiet(a); playSound(GRAB_SOUND); a.lean = 0; b.classList.remove("busy"); b.classList.add("drag"); events.onSay(f.id); grab(a); wake(); }
       // 왼손이 화면 안에서 집을 수 있는 곳까지만 끌린다
       const p = POSE.pinch;
       a.lean = start[2] + dx - a.x;

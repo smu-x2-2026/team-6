@@ -24,6 +24,7 @@
     "kpha": "gulp"
   },
   "customSound": "hop",
+  "grabSound": "pick",
   "penShy": ["bsub", "cglu"],
   "say": {
     "idle": "친구를 톡 누르거나 손 위에서 끌어 보세요. 왼손이 쓰다듬으면 저마다 다르게 움직여요.",

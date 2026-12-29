@@ -3,6 +3,13 @@ import type { Sound } from "@/lib/sound";
 
 type Ctx = BaseAudioContext;
 const VOLUME = 0.3;
+/**
+ * 만나기 소리의 크기를 똑같이 맞추는 값. 소리마다 만드는 법이 달라서 그대로 두면 크기가 20dB 가까이 차이 난다.
+ * 브라우저에서 소리를 그려 본 뒤, 가장 큰 0.4초 구간의 크기(귀에 들리는 정도를 따지는 A 가중)를 재서 모두 -31dB가 되게 정했다.
+ * 집을 때 소리(pick)는 0.2초로 아주 짧아서 같은 방법으로 재면 작게 나온다. 그래서 조금 낮은 -34dB에 맞췄다.
+ * 소리 만드는 법을 고치면 다시 재야 한다(docs/5-spec/spec.md의 '만나기 소리 크기').
+ */
+export const LEVEL: Partial<Record<Sound, number>> = { swim: 1.38, spore: 1.74, snap: 1, splat: 1.7, wave: 1.11, bubble: 2.1, spray: 0.31, gulp: 2.34, hop: 2.75, pick: 2.3 };
 /** 덜덜 소리의 길이(초). 배양기 화면(2.5초)보다 조금 짧게 끝난다 */
 export const RATTLE_SECONDS = 2.3;
 
@@ -193,12 +200,18 @@ const RECIPES: Record<Sound, (c: Ctx, out: AudioNode, t: number) => void> = {
       tone(c, out, "sine", 500, 240, t + d + 0.45, 0.08, 0.3);
     });
   },
+  // 집어 올릴 때: '쏙' 하고 들린다
+  pick(c, out, t) {
+    noise(c, out, "bandpass", 1800, 1.5, t, [[0.004, 0.4], [0.03, 0]]);
+    tone(c, out, "sine", 300, 820, t + 0.01, 0.1, 0.5);
+    tone(c, out, "triangle", 820, 990, t + 0.1, 0.07, 0.25);
+  },
 };
 
 /** 주어진 오디오 장치(c)에 소리 하나를 올린다. 검사할 때는 소리를 내지 않는 장치를 넣는다 */
 export function schedule(c: Ctx, name: Sound, at = c.currentTime): GainNode {
   const master = c.createGain();
-  master.gain.value = VOLUME;
+  master.gain.value = VOLUME * (LEVEL[name] ?? 1);
   master.connect(c.destination);
   RECIPES[name](c, master, at + 0.02);
   return master;
